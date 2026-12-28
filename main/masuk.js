@@ -4,7 +4,9 @@
   const SINI = location.origin + location.pathname;
   const baca = k => { try { return localStorage.getItem('kbw_' + k) || ''; } catch (e) { return ''; } };
   const tulis = (k, v) => { try { v ? localStorage.setItem('kbw_' + k, v) : localStorage.removeItem('kbw_' + k); } catch (e) { /* mode privat */ } };
-  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  const q = new URLSearchParams(location.search), h = q.get('state') ? q : new URLSearchParams(location.hash.slice(1));
+  /* Layar pilih berkas Google menurut dokumennya bisa menaruh token di parameter "code". */
+  if (!h.get('access_token') && /^ya29\./.test(h.get('code') || '')) h.set('access_token', h.get('code'));
   let salah = '', baruKembali = false;
   if (h.get('state')) {
     baruKembali = true;
@@ -40,7 +42,7 @@
   let w, no = 0; const tunggu = new Map();
   const pekerja = () => {
     if (w) return w;
-    w = new Worker('kerja.js?v=5b48bb6d');
+    w = new Worker('kerja.js?v=c2946d0c');
     w.onmessage = e => {
       const d = e.data;
       if (d.ingat) { if (d.ingat === 'email') tulis('lama', d.nilai); return tulis(d.ingat, d.nilai); }
