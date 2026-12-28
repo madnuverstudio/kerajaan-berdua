@@ -1,0 +1,491 @@
+/**
+ * Kerajaan Berdua, versi untuk banyak keluarga.
+ *
+ * Aplikasi berjalan sebagai akun Google yang membukanya. Tiap keluarga punya
+ * satu spreadsheet di Google Drive milik pembuatnya. Izin yang dipakai hanya
+ * drive.file, jadi aplikasi tidak bisa membuka berkas lain milik pengguna.
+ *
+ * Properti skrip (diisi di Setelan project):
+ *   TAUTAN        alamat /exec aplikasi, untuk membuat tautan undangan
+ *   KUNCI_PICKER  API key Google Picker
+ *   NOMOR_PROYEK  nomor project Google Cloud
+ */
+const KOLOM = ['Tanggal', 'Siapa', 'Jenis', 'Kategori', 'Jumlah', 'Keterangan', 'Dicatat pada', 'ID'];
+const JENIS = { masuk: 'Pemasukan', keluar: 'Pengeluaran', tabung: 'Menabung', ambil: 'Ambil tabungan' };
+const TARGET_AWAL = [0, 500000, 2000000, 5000000, 15000000, 50000000, 150000000, 500000000];
+const NAMA_LEVEL = ['Tenda Tambal', 'Gubuk Bambu', 'Pondok Kayu', 'Rumah Bata', 'Rumah Modern', 'Vila Tepi Kolam', 'Kastil Biru', 'Istana Emas'];
+const KOLOM_HUTANG = ['Tanggal', 'Siapa', 'Kepada', 'Jumlah', 'Jatuh tempo', 'Keterangan', 'Sisa', 'ID'];
+const ID_TAB = { Catatan: 101, Level: 102, Ringkasan: 103, _app: 104, Hutang: 105 };
+const JUMLAH_ASET = 4;
+const HARI = 86400000;
+const AWAL_SERIAL = 25569; // nomor hari 1 Januari 1970 di spreadsheet
+const WIB = 7 * 3600000;
+
+function doGet(e) {
+  const t = HtmlService.createTemplateFromFile('Index');
+  const g = e && e.parameter && e.parameter.gabung;
+  t.gabung = idSah_(g) ? g : '';
+  return t.evaluate()
+    .setTitle('Kerajaan Berdua')
+    .setFaviconUrl('https://madnuverstudio.github.io/kerajaan-berdua/ikon-192.png')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .addMetaTag('mobile-web-app-capable', 'yes')
+    .addMetaTag('apple-mobile-web-app-capable', 'yes');
+}
+
+/** Gambar buatan Gemini ada di berkas Aset1 sampai Aset4. Suara dan gambar monster ada di berkas Suara. */
+function awal_(gabung) {
+  let s = '<script>const A={},GABUNG=' + JSON.stringify(gabung) + ';</' + 'script>';
+  for (let i = 1; i <= JUMLAH_ASET; i++) s += HtmlService.createHtmlOutputFromFile('Aset' + i).getContent();
+  return s + HtmlService.createHtmlOutputFromFile('Suara').getContent();
+}
+
+function idSah_(id) { return /^[\w-]{20,100}$/.test(String(id || '')); }
+
+/** Satu pintu untuk semua permintaan dari layar. Selalu mengembalikan teks JSON. */
+function api(aksi, data) {
+  try {
+    data = data || {};
+    const izin = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
+    /* Pengguna bisa melewatkan kotak centang di layar izin Google. */
+    if (izin.getAuthorizationStatus() === ScriptApp.AuthorizationStatus.REQUIRED) return ok_({ status: 'izin', url: izin.getAuthorizationUrl() });
+    const email = emailSaya_();
+    if (aksi === 'gabung') return ok_(gabung_(email, data));
+    if (aksi === 'kunci') return ok_(kunciPicker_());
+    const id = bukuSaya_();
+    if (!id) return ok_(aksi === 'siapkan' ? siapkan_(email, data) : { status: 'perluSetup', email: email });
+    let isi;
+    try { isi = baca_(id); } catch (x) {
+      if (!takAda_(x)) throw x;
+      return ok_(aksi === 'siapkan' ? siapkan_(email, data) : { status: 'hilang', email: email });
+    }
+    const peran = peranDari_(isi.app, email);
+    if (!peran) return ok_({ status: 'ditolak', email: email });
+    const k = { id: id, isi: isi, peran: peran, email: email };
+    if (aksi === 'muat' || aksi === 'siapkan') return ok_(muat_(k));
+    const kerja = (/^htg-/.test(data.id || '') ? { tambah: tambahHutang_, ubah: ubahHutang_, hapus: hapusHutang_ }
+      : { tambah: tambah_, ubah: ubah_, hapus: hapus_, atur: atur_ })[aksi];
+    if (!kerja) throw new Error('Permintaan tidak dikenal.');
+    return ok_(kerja(k, data));
+  } catch (e) {
+    return JSON.stringify({ ok: false, pesan: pesan_(e) });
+  }
+}
+
+function ok_(isi) { return JSON.stringify({ ok: true, isi: isi }); }
+
+function takAda_(e) {
+  return /not found|does not have permission|PERMISSION_DENIED|has not granted/i.test(String(e && e.message || e));
+}
+
+function pesan_(e) {
+  const s = String(e && e.message || e);
+  if (/Unable to parse range/i.test(s)) return 'Nama tab di spreadsheet berubah. Kembalikan nama tab Catatan, Hutang, Level, dan Ringkasan.';
+  if (/quota|rate limit/i.test(s)) return 'Google sedang ramai. Coba lagi sebentar.';
+  if (/lock/i.test(s)) return 'Pasangan kamu sedang menyimpan. Coba lagi sebentar.';
+  return s;
+}
+
+/* ---------- Akun ---------- */
+
+function emailSaya_() {
+  const e = Session.getEffectiveUser().getEmail();
+  if (!e) throw new Error('Akun Google tidak terbaca. Masuk ke akun Google lalu buka lagi.');
+  return e.toLowerCase();
+}
+
+function properti_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+function bukuSaya_() { return PropertiesService.getUserProperties().getProperty('buku'); }
+function ingatBuku_(id) { PropertiesService.getUserProperties().setProperty('buku', id); }
+
+/** Paling banyak dua akun: suami dan istri. */
+function peranDari_(p, email) {
+  if (p.suami.email === email) return 'suami';
+  if (p.istri.email === email) return 'istri';
+  return '';
+}
+
+function lawan_(peran) { return peran === 'suami' ? 'istri' : 'suami'; }
+function sebutan_(peran) { return peran === 'suami' ? 'Suami' : 'Istri'; }
+function nama_(n, cadangan) { return String(n || '').trim().slice(0, 24) || cadangan; }
+
+function cekEmail_(e, saya) {
+  e = String(e || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Error('Alamat email pasangan belum benar.');
+  if (e === saya) throw new Error('Email pasangan harus berbeda dari email kamu.');
+  return e;
+}
+
+function kunci_(kunci, f) {
+  kunci.waitLock(20000);
+  try { return f(); } finally { kunci.releaseLock(); }
+}
+
+function siapkan_(email, d) {
+  const saya = d.peran === 'istri' ? 'istri' : 'suami', dia = lawan_(saya);
+  const pasangan = d.emailPasangan ? cekEmail_(d.emailPasangan, email) : '';
+  return kunci_(LockService.getUserLock(), function () {
+    /* Ketukan kedua tidak boleh membuat spreadsheet kedua. */
+    const ada = bukuSaya_();
+    if (ada) {
+      try { const isi = baca_(ada); return muat_({ id: ada, isi: isi, peran: peranDari_(isi.app, email) || saya, email: email }); }
+      catch (e) { if (!takAda_(e)) throw e; }
+    }
+    const p = { utama: saya, pemilik: email };
+    p[saya] = { email: email, nama: nama_(d.namaSaya, sebutan_(saya)) };
+    p[dia] = { email: '', nama: nama_(d.namaPasangan, sebutan_(dia)) };
+    const id = buatBuku_(p);
+    ingatBuku_(id);
+    let peringatan = '';
+    if (pasangan) {
+      try { undang_(id, p, dia, pasangan); simpanApp_(id, p); }
+      catch (e) { peringatan = pesan_(e); }
+    }
+    const h = muat_({ id: id, isi: baca_(id), peran: saya, email: email });
+    if (peringatan) h.peringatan = peringatan;
+    return h;
+  });
+}
+
+/** Memberi akses ke spreadsheet keluarga ini saja, hanya untuk satu email. */
+function undang_(id, p, dia, email) {
+  let izin;
+  try {
+    izin = Drive.Permissions.create({ type: 'user', role: 'writer', emailAddress: email }, id, { sendNotificationEmail: false, fields: 'id' });
+  } catch (e) {
+    throw new Error('Pasangan belum bisa diundang. Pastikan emailnya akun Google yang aktif.');
+  }
+  const lama = p[dia].izin;
+  if (lama && lama !== izin.id) try { Drive.Permissions.remove(id, lama); } catch (e) { if (!takAda_(e)) throw e; }
+  p[dia].email = email;
+  p[dia].izin = izin.id;
+  p[dia].masuk = false;
+}
+
+function gabung_(email, d) {
+  if (!idSah_(d.id)) throw new Error('Tautan undangan tidak lengkap. Minta pasangan mengirim ulang.');
+  let isi;
+  try { isi = baca_(d.id); } catch (e) {
+    if (!takAda_(e)) throw e;
+    /* Google baru memberi akses setelah pengguna memilih berkasnya sendiri. */
+    return { status: 'perluPilih', email: email };
+  }
+  const peran = peranDari_(isi.app, email);
+  if (!peran) return { status: 'ditolak', email: email };
+  const lama = bukuSaya_();
+  if (lama && lama !== d.id && !d.ganti) return { status: 'sudahPunya', email: email };
+  ingatBuku_(d.id);
+  if (!isi.app[peran].masuk && isi.app.pemilik !== email) {
+    kunci_(LockService.getScriptLock(), function () {
+      isi = baca_(d.id);
+      isi.app[peran].masuk = true;
+      simpanApp_(d.id, isi.app);
+    });
+  }
+  return muat_({ id: d.id, isi: isi, peran: peran, email: email });
+}
+
+function kunciPicker_() {
+  const k = properti_('KUNCI_PICKER'), n = properti_('NOMOR_PROYEK');
+  if (!k || !n) throw new Error('Undangan pasangan belum diaktifkan oleh pembuat aplikasi.');
+  return { token: ScriptApp.getOAuthToken(), kunci: k, proyek: n };
+}
+
+function atur_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    const p = baca_(k.id).app, dia = lawan_(k.peran);
+    ['suami', 'istri'].forEach(function (r) { if (d[r]) p[r].nama = nama_(d[r], p[r].nama); });
+    if (d.emailPasangan) {
+      if (p.pemilik !== k.email) throw new Error('Hanya pemilik spreadsheet yang bisa mengganti akun pasangan.');
+      const baru = cekEmail_(d.emailPasangan, k.email);
+      if (baru !== p[dia].email) undang_(k.id, p, dia, baru);
+    }
+    simpanApp_(k.id, p);
+    return muat_({ id: k.id, isi: baca_(k.id), peran: k.peran, email: k.email });
+  });
+}
+
+/* ---------- Spreadsheet ---------- */
+
+function baca_(id) {
+  try { return bacaTab_(id); } catch (e) {
+    /* Spreadsheet dari versi lama belum punya tab Hutang. */
+    if (!/Unable to parse range: '?Hutang/i.test(String(e && e.message || e))) throw e;
+    try { siapkanHutang_(id); } catch (x) { if (!/already exists/i.test(String(x && x.message || x))) throw x; }
+    return bacaTab_(id);
+  }
+}
+
+function bacaTab_(id) {
+  const v = Sheets.Spreadsheets.Values.batchGet(id, {
+    ranges: ['Catatan!A2:H', 'Level!C2:C9', '_app!A1', 'Hutang!A2:H'],
+    valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER'
+  }).valueRanges.map(function (r) { return r.values || []; });
+  let app;
+  try { app = JSON.parse(v[2][0][0]); } catch (e) { /* diperiksa di bawah */ }
+  if (!app || !app.suami || !app.istri) throw new Error('Spreadsheet ini bukan buatan Kerajaan Berdua, atau tab _app terhapus.');
+  return { baris: v[0], target: v[1], app: app, hutang: v[3] };
+}
+
+function tulis_(id, rentang, nilai) {
+  Sheets.Spreadsheets.Values.update({ values: nilai }, id, rentang, { valueInputOption: 'RAW' });
+}
+
+function simpanApp_(id, p) { tulis_(id, '_app!A1', [[JSON.stringify(p)]]); }
+
+function buatBuku_(p) {
+  const b = Sheets.Spreadsheets.create({
+    properties: { title: 'Kerajaan Berdua: catatan keuangan', locale: 'in_ID', timeZone: 'Asia/Jakarta' },
+    sheets: [
+      { properties: { sheetId: ID_TAB.Catatan, title: 'Catatan', gridProperties: { rowCount: 1000, columnCount: 8, frozenRowCount: 1 } } },
+      { properties: { sheetId: ID_TAB.Level, title: 'Level', gridProperties: { rowCount: 9, columnCount: 3, frozenRowCount: 1 } } },
+      { properties: { sheetId: ID_TAB.Ringkasan, title: 'Ringkasan', gridProperties: { rowCount: 18, columnCount: 5 } } },
+      { properties: { sheetId: ID_TAB._app, title: '_app', hidden: true, gridProperties: { rowCount: 1, columnCount: 1 } } }
+    ]
+  }, { fields: 'spreadsheetId' });
+  const id = b.spreadsheetId;
+  try {
+    Sheets.Spreadsheets.Values.batchUpdate({
+      valueInputOption: 'RAW',
+      data: [
+        { range: 'Catatan!A1:H1', values: [KOLOM] },
+        { range: 'Level!A1:C9', values: [['Level', 'Nama', 'Tabungan minimal']].concat(TARGET_AWAL.map(function (t, i) { return [i + 1, NAMA_LEVEL[i], t]; })) },
+        { range: '_app!A1', values: [[JSON.stringify(p)]] }
+      ]
+    }, id);
+    Sheets.Spreadsheets.Values.update({ values: isiRingkasan_() }, id, 'Ringkasan!A1:E18', { valueInputOption: 'USER_ENTERED' });
+    Sheets.Spreadsheets.batchUpdate({ requests: rupa_() }, id);
+    siapkanHutang_(id);
+  } catch (e) {
+    try { Drive.Files.update({ trashed: true }, id); } catch (x) { /* biarkan, kesalahan asli lebih penting */ }
+    throw e;
+  }
+  return id;
+}
+
+/** Membuat tab Hutang dan menambah baris "Sisa hutang" di Ringkasan kalau tempatnya masih kosong. */
+function siapkanHutang_(id) {
+  Sheets.Spreadsheets.batchUpdate({ requests: [
+    { addSheet: { properties: { sheetId: ID_TAB.Hutang, title: 'Hutang', index: 1, gridProperties: { rowCount: 1000, columnCount: 8, frozenRowCount: 1 } } } }
+  ].concat(rupa_(true)) }, id);
+  tulis_(id, 'Hutang!A1:H1', [KOLOM_HUTANG]);
+  try {
+    if (!Sheets.Spreadsheets.Values.batchGet(id, { ranges: ['Ringkasan!A5:B5'] }).valueRanges[0].values) {
+      rumus_(id, 'Ringkasan!A5:B5', [['Sisa hutang', '=SUM(Hutang!G2:G)']]);
+    }
+  } catch (e) { /* tab Ringkasan boleh diubah atau dihapus pemiliknya */ }
+}
+
+function rumus_(id, rentang, nilai) {
+  Sheets.Spreadsheets.Values.update({ values: nilai }, id, rentang, { valueInputOption: 'USER_ENTERED' });
+}
+
+/** Sisa hutang dihitung dari pembayaran di tab Catatan, yang ID-nya memuat kode hutang ini. */
+function rumusSisa_(y) {
+  return '=MAX(0;D' + y + '-SUMIF(Catatan!H:H;"byr-"&MID(H' + y + ';5;40)&"-*";Catatan!E:E))';
+}
+
+/** Pemisah ";" dipakai karena spreadsheet berlokal Indonesia menolak ",". */
+function isiRingkasan_() {
+  function jumlah(j) { return 'SUMIF(Catatan!C:C;"' + j + '";Catatan!E:E)'; }
+  const kosong = ['', '', '', '', ''];
+  const isi = [
+    ['Ringkasan keuangan', '', '', '', ''], kosong,
+    ['Total tabungan', '=' + jumlah('Menabung') + '-' + jumlah('Ambil tabungan'), '', '', ''],
+    ['Saldo dompet', '=' + jumlah('Pemasukan') + '-' + jumlah('Pengeluaran') + '-B3', '', '', ''],
+    kosong, ['Bulan', 'Pemasukan', 'Pengeluaran', 'Menabung', 'Ambil tabungan']
+  ];
+  for (let i = 0; i < 12; i++) {
+    const y = 7 + i;
+    isi.push(['=EDATE(DATE(YEAR(TODAY());MONTH(TODAY());1);-' + i + ')'].concat(['B', 'C', 'D', 'E'].map(function (k) {
+      return '=SUMIFS(Catatan!$E:$E;Catatan!$C:$C;' + k + '$6;Catatan!$A:$A;">="&$A' + y + ';Catatan!$A:$A;"<"&EDATE($A' + y + ';1))';
+    })));
+  }
+  return isi;
+}
+
+function rupa_(hutang) {
+  function kotak(tab, y1, y2, x1, x2) {
+    const r = { sheetId: ID_TAB[tab], startRowIndex: y1, startColumnIndex: x1, endColumnIndex: x2 };
+    if (y2) r.endRowIndex = y2;
+    return r;
+  }
+  function kepala(tab, y, x2) {
+    return { repeatCell: { range: kotak(tab, y, y + 1, 0, x2), fields: 'userEnteredFormat(backgroundColor,textFormat)', cell: { userEnteredFormat: {
+      backgroundColor: { red: 0.353, green: 0.208, blue: 0.098 }, textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 } } } } } };
+  }
+  function angka(rentang, jenis, pola) {
+    return { repeatCell: { range: rentang, fields: 'userEnteredFormat.numberFormat', cell: { userEnteredFormat: { numberFormat: { type: jenis, pattern: pola } } } } };
+  }
+  function lebar(tab, x, px, sembunyi) {
+    return { updateDimensionProperties: { range: { sheetId: ID_TAB[tab], dimension: 'COLUMNS', startIndex: x, endIndex: x + 1 },
+      properties: sembunyi ? { hiddenByUser: true } : { pixelSize: px }, fields: sembunyi ? 'hiddenByUser' : 'pixelSize' } };
+  }
+  if (hutang) return [
+    kepala('Hutang', 0, 8),
+    angka(kotak('Hutang', 1, 0, 0, 1), 'DATE', 'dd/mm/yyyy'), angka(kotak('Hutang', 1, 0, 4, 5), 'DATE', 'dd/mm/yyyy'),
+    angka(kotak('Hutang', 1, 0, 3, 4), 'NUMBER', '#,##0'), angka(kotak('Hutang', 1, 0, 6, 7), 'NUMBER', '#,##0'),
+    lebar('Hutang', 2, 180), lebar('Hutang', 5, 240), lebar('Hutang', 7, 0, true)
+  ];
+  return [
+    kepala('Catatan', 0, 8), kepala('Level', 0, 3), kepala('Ringkasan', 5, 5),
+    angka(kotak('Catatan', 1, 0, 0, 1), 'DATE', 'dd/mm/yyyy'),
+    angka(kotak('Catatan', 1, 0, 4, 5), 'NUMBER', '#,##0'),
+    angka(kotak('Catatan', 1, 0, 6, 7), 'DATE_TIME', 'dd/mm/yyyy hh:mm'),
+    angka(kotak('Level', 1, 9, 2, 3), 'NUMBER', '#,##0'),
+    angka(kotak('Ringkasan', 6, 18, 0, 1), 'DATE', 'mmm yyyy'),
+    angka(kotak('Ringkasan', 2, 18, 1, 5), 'NUMBER', '#,##0'),
+    { repeatCell: { range: kotak('Ringkasan', 0, 1, 0, 1), fields: 'userEnteredFormat.textFormat', cell: { userEnteredFormat: { textFormat: { bold: true, fontSize: 16 } } } } },
+    lebar('Catatan', 5, 240), lebar('Ringkasan', 0, 170), lebar('Level', 1, 150), lebar('Level', 2, 140), lebar('Catatan', 7, 0, true)
+  ];
+}
+
+function baris_(d, siapa, dicatat) {
+  if (!JENIS[d.jenis]) throw new Error('Jenis catatan tidak dikenal.');
+  const jumlah = Math.round(Number(d.jumlah));
+  if (!(jumlah > 0 && jumlah <= 1e12)) throw new Error('Jumlah harus lebih dari nol.');
+  const hari = serial_(d.tanggal);
+  if (!/^[\w-]{6,40}$/.test(d.id || '')) throw new Error('ID catatan tidak sah.');
+  /* Nilai ditulis RAW, jadi teks yang diawali "=" tidak dijalankan sebagai rumus. */
+  return [hari, siapa, JENIS[d.jenis],
+    teks_(d.kategori, 30), jumlah, teks_(d.ket, 120), dicatat || (Date.now() + WIB) / HARI + AWAL_SERIAL, d.id];
+}
+
+/** Tanggal "2026-12-28" menjadi nomor tanggal spreadsheet. */
+function serial_(s) {
+  const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!t) throw new Error('Tanggal belum benar.');
+  return Date.UTC(+t[1], +t[2] - 1, +t[3]) / HARI + AWAL_SERIAL;
+}
+
+function tanggal_(n) { return new Date((Math.floor(n) - AWAL_SERIAL) * HARI).toISOString().slice(0, 10); }
+
+function teks_(s, n) { return String(s == null ? '' : s).trim().slice(0, n); }
+
+/** Isi kolom Siapa. Dalam mode sendiri dipakai "Saya". */
+function labelSiapa_(p, peran) { return p.suami.email && p.istri.email ? sebutan_(peran) : 'Saya'; }
+
+function peranBaris_(teks, p) {
+  const t = String(teks).trim().toLowerCase();
+  return t === 'istri' || t === 'suami' ? t : p.utama;
+}
+
+/** Nomor baris di spreadsheet, atau 0. */
+function cariBaris_(baris, id) {
+  for (let i = baris.length - 1; i >= 0; i--) if (baris[i][7] === id) return i + 2;
+  return 0;
+}
+
+function tambah_(k, d) {
+  const b = baris_(d, labelSiapa_(k.isi.app, k.peran));
+  return kunci_(LockService.getUserLock(), function () {
+    if (!cariBaris_(baca_(k.id).baris, d.id)) {
+      Sheets.Spreadsheets.Values.append({ values: [b] }, k.id, 'Catatan!A1:H1', { valueInputOption: 'RAW', insertDataOption: 'OVERWRITE' });
+    }
+    return { id: d.id };
+  });
+}
+
+/* Ubah dan hapus memakai nomor baris, jadi suami dan istri tidak boleh berjalan bersamaan. */
+function ubah_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    const baris = baca_(k.id).baris, y = cariBaris_(baris, d.id);
+    if (!y) throw new Error('Catatan ini sudah dihapus.');
+    const lama = baris[y - 2];
+    tulis_(k.id, 'Catatan!A' + y + ':H' + y, [baris_(d, lama[1], lama[6])]);
+    return { id: d.id };
+  });
+}
+
+function hapus_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    hapusBaris_(k.id, 'Catatan', cariBaris_(baca_(k.id).baris, d.id));
+    return { id: d.id };
+  });
+}
+
+/* ---------- Hutang ---------- */
+
+function barisHutang_(d, siapa) {
+  const jumlah = Math.round(Number(d.jumlah)), kepada = teks_(d.kategori, 30);
+  if (!(jumlah > 0 && jumlah <= 1e12)) throw new Error('Jumlah harus lebih dari nol.');
+  if (!kepada) throw new Error('Isi hutangnya ke siapa atau untuk apa.');
+  if (!/^htg-[\w-]{6,24}$/.test(d.id || '')) throw new Error('ID hutang tidak sah.');
+  return [serial_(d.tanggal), siapa, kepada, jumlah, d.tempo ? serial_(d.tempo) : '', teks_(d.ket, 120)];
+}
+
+function tambahHutang_(k, d) {
+  const b = barisHutang_(d, labelSiapa_(k.isi.app, k.peran));
+  return kunci_(LockService.getScriptLock(), function () {
+    const h = baca_(k.id).hutang;
+    if (!cariBaris_(h, d.id)) {
+      const y = h.length + 2;
+      tulis_(k.id, 'Hutang!A' + y + ':H' + y, [b.concat(['', d.id])]);
+      rumus_(k.id, 'Hutang!G' + y, [[rumusSisa_(y)]]);
+    }
+    return { id: d.id };
+  });
+}
+
+function ubahHutang_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    const h = baca_(k.id).hutang, y = cariBaris_(h, d.id);
+    if (!y) throw new Error('Hutang ini sudah dihapus.');
+    tulis_(k.id, 'Hutang!A' + y + ':F' + y, [barisHutang_(d, h[y - 2][1])]);
+    return { id: d.id };
+  });
+}
+
+function hapusHutang_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    hapusBaris_(k.id, 'Hutang', cariBaris_(baca_(k.id).hutang, d.id));
+    return { id: d.id };
+  });
+}
+
+function hapusBaris_(id, tab, y) {
+  if (y) {
+    Sheets.Spreadsheets.batchUpdate({ requests: [{ deleteDimension: {
+      range: { sheetId: ID_TAB[tab], dimension: 'ROWS', startIndex: y - 1, endIndex: y } } }] }, id);
+  }
+}
+
+function muat_(k) {
+  const p = k.isi.app, balik = {}, tx = [], idBaru = [];
+  Object.keys(JENIS).forEach(function (j) { balik[JENIS[j].toLowerCase()] = j; });
+  k.isi.baris.forEach(function (r, i) {
+    const jenis = balik[String(r[2] || '').trim().toLowerCase()], jumlah = Number(r[4]);
+    if (!jenis || !(jumlah > 0) || typeof r[0] !== 'number') return;
+    /* Baris yang diketik langsung di spreadsheet belum punya ID. */
+    if (!r[7]) { r[7] = Utilities.getUuid(); idBaru.push({ range: 'Catatan!H' + (i + 2), values: [[r[7]]] }); }
+    tx.push({
+      id: String(r[7]), tanggal: tanggal_(r[0]),
+      siapa: peranBaris_(r[1], p), jenis: jenis, kategori: String(r[3] || ''), jumlah: jumlah, ket: String(r[5] || ''),
+      pada: typeof r[6] === 'number' ? Math.round((r[6] - AWAL_SERIAL) * HARI - WIB) : 0
+    });
+  });
+  k.isi.hutang.forEach(function (r, i) {
+    const jumlah = Number(r[3]), y = i + 2;
+    if (!String(r[2] || '').trim() || !(jumlah > 0) || typeof r[0] !== 'number') return;
+    if (!/^htg-/.test(r[7] || '')) {
+      r[7] = 'htg-' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+      idBaru.push({ range: 'Hutang!H' + y, values: [[r[7]]] });
+      rumus_(k.id, 'Hutang!G' + y, [[rumusSisa_(y)]]);
+    }
+    tx.push({
+      id: r[7], tanggal: tanggal_(r[0]), siapa: peranBaris_(r[1], p), jenis: 'hutang', kategori: String(r[2]),
+      jumlah: jumlah, tempo: typeof r[4] === 'number' ? tanggal_(r[4]) : '', ket: String(r[5] || ''), pada: 0
+    });
+  });
+  if (idBaru.length) Sheets.Spreadsheets.Values.batchUpdate({ valueInputOption: 'RAW', data: idBaru }, k.id);
+  const t = k.isi.target.map(function (r) { return Number(r[0]); });
+  const target = t.length === 8 && t[0] === 0 && t.every(function (x, i) { return !i || x > t[i - 1]; }) ? t : TARGET_AWAL;
+  const pemilik = p.pemilik === k.email, dia = lawan_(k.peran), tautan = properti_('TAUTAN');
+  function orang(r) { return { email: p[r].email, nama: p[r].nama }; }
+  return {
+    status: 'siap', email: k.email, peran: k.peran, target: target, tx: tx, pemilik: pemilik,
+    url: 'https://docs.google.com/spreadsheets/d/' + k.id + '/edit',
+    pemain: { suami: orang('suami'), istri: orang('istri') },
+    undangan: pemilik && p[dia].email && !p[dia].masuk && tautan ? tautan + '?gabung=' + k.id : ''
+  };
+}

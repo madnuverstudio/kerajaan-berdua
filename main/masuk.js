@@ -1,0 +1,70 @@
+/* Login Google langsung dari halaman ini, lalu meneruskan permintaan layar ke pekerja latar. */
+(() => {
+  const KLIEN = '922413098035-nfd7ddh9cpnohr75ho3oq49ofl79912g.apps.googleusercontent.com', IZIN = 'https://www.googleapis.com/auth/drive.file';
+  const SINI = location.origin + location.pathname;
+  const baca = k => { try { return localStorage.getItem('kbw_' + k) || ''; } catch (e) { return ''; } };
+  const tulis = (k, v) => { try { v ? localStorage.setItem('kbw_' + k, v) : localStorage.removeItem('kbw_' + k); } catch (e) { /* mode privat */ } };
+  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  let salah = '', baruKembali = false;
+  if (h.get('state')) {
+    baruKembali = true;
+    const cocok = h.get('state') === baca('state'); tulis('state', '');
+    if (cocok && h.get('access_token') && !(h.get('scope') || '').includes('drive.file')) salah = 'izin';
+    else if (cocok && h.get('access_token')) {
+      /* Akun yang dipilih bisa berbeda dari sebelumnya, jadi emailnya ditanyakan ulang ke Google. */
+      tulis('email', '');
+      tulis('token', h.get('access_token')); tulis('habis', String(Date.now() + (+h.get('expires_in') || 3600) * 1000 - 60000));
+    } else salah = h.get('error') || 'state';
+  }
+  /* Undangan harus tetap diingat selama pengguna pergi ke layar login Google. */
+  if (/^[\w-]{20,100}$/.test(q.get('gabung') || '')) tulis('gabung', q.get('gabung'));
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+  window.__gabung = baca('gabung');
+
+  const punya = () => baca('token') && Date.now() < +baca('habis');
+  const pergi = tambahan => {
+    const s = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    tulis('state', s);
+    const p = { client_id: KLIEN, redirect_uri: SINI, response_type: 'token', scope: IZIN, state: s, ...tambahan };
+    if (baca('lama') && !tambahan.prompt?.includes('select')) p.login_hint = baca('lama');
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(p));
+  };
+  const buang = () => { tulis('token', ''); tulis('habis', ''); };
+  window.MASUK = {
+    mulai: () => pergi({}),
+    akunLain: () => { buang(); tulis('email', ''); tulis('lama', ''); tulis('buku', ''); pergi({ prompt: 'select_account' }); },
+    pilih: id => pergi({ prompt: 'consent', trigger_onepick: 'true', file_ids: id }),
+    selesaiGabung: () => tulis('gabung', ''),
+    habis: null
+  };
+  let w, no = 0; const tunggu = new Map();
+  const pekerja = () => {
+    if (w) return w;
+    w = new Worker('kerja.js');
+    w.onmessage = e => {
+      const d = e.data;
+      if (d.ingat) { if (d.ingat === 'email') tulis('lama', d.nilai); return tulis(d.ingat, d.nilai); }
+      const t = tunggu.get(d.no); tunggu.delete(d.no); if (!t) return;
+      if (d.jawab) return t.ya(d.jawab);
+      if (d.putus === 'SESI_HABIS') { buang(); if (MASUK.habis) MASUK.habis(); return t.tidak(new Error('Sesi Google habis. Masuk lagi untuk menyimpan.')); }
+      t.tidak(new Error('Tidak ada koneksi internet.'));
+    };
+    w.onerror = () => { for (const t of tunggu.values()) t.tidak(new Error('Aplikasi gagal dimuat. Tutup lalu buka lagi.')); tunggu.clear(); w = null; };
+    return w;
+  };
+  let pertama = true;
+  const api = (aksi, data) => new Promise((ya, tidak) => {
+    if (!punya()) {
+      if (pertama || !MASUK.habis) {
+        /* Kunci Google berlaku sekitar satu jam. Saat dibuka lagi, perbarui tanpa bertanya kalau bisa. */
+        if (baca('lama') && !baruKembali) { pertama = false; return pergi({ prompt: 'none' }); }
+        return ya(JSON.stringify({ ok: true, isi: { status: 'masuk', salah: salah && !/interaction_required|login_required|consent_required/.test(salah) ? salah : '' } }));
+      }
+      MASUK.habis(); return tidak(new Error('Sesi Google habis. Masuk lagi untuk menyimpan.'));
+    }
+    pertama = false; no++; tunggu.set(no, { ya, tidak });
+    pekerja().postMessage({ no, aksi, data, sesi: { token: baca('token'), email: baca('email'), lama: baca('lama'), buku: baca('buku'), tautan: SINI } });
+  });
+  const mk = (o = {}) => ({ withSuccessHandler: f => mk({ ...o, f }), withFailureHandler: g => mk({ ...o, g }), api: (a, d) => { api(a, d).then(o.f, o.g); } });
+  window.google = { script: { run: mk() } };
+})();
