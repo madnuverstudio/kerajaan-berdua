@@ -42,7 +42,7 @@
   let w, no = 0; const tunggu = new Map();
   const pekerja = () => {
     if (w) return w;
-    w = new Worker('kerja.js?v=0dc12936');
+    w = new Worker('kerja.js?v=a7994b1b');
     w.onmessage = e => {
       const d = e.data;
       if (d.ingat) { if (d.ingat === 'email') tulis('lama', d.nilai); return tulis(d.ingat, d.nilai); }
@@ -69,4 +69,24 @@
   });
   const mk = (o = {}) => ({ withSuccessHandler: f => mk({ ...o, f }), withFailureHandler: g => mk({ ...o, g }), api: (a, d) => { api(a, d).then(o.f, o.g); } });
   window.google = { script: { run: mk() } };
+
+  /* HP menyimpan halaman ini beberapa menit, dan aplikasi dari ikon bisa terus hidup di latar. Kalau versi di server
+     sudah berganti, ambil halaman baru lalu muat ulang, tapi jangan saat formulir terbuka atau catatan sedang dikirim. */
+  let cek = false;
+  const perbarui = async () => {
+    if (cek || document.hidden || !window.VERSI) return;
+    cek = true;
+    try {
+      const v = (await (await fetch('versi.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
+      const sibuk = () => document.querySelector('dialog[open], #app form') || tunggu.size;
+      if (/^[0-9a-f]{8}$/.test(v) && v !== window.VERSI && sessionStorage.getItem('kbw_versi') !== v) {
+        const baru = await (await fetch(location.pathname, { cache: 'reload' })).text();
+        for (let i = 0; i < 40 && sibuk(); i++) await new Promise(r => setTimeout(r, 500));
+        if (baru.includes(v) && !sibuk()) { sessionStorage.setItem('kbw_versi', v); location.reload(); }
+      }
+    } catch (e) { /* tanpa internet, coba lagi nanti */ }
+    cek = false;
+  };
+  addEventListener('load', () => setTimeout(perbarui, 1500));
+  document.addEventListener('visibilitychange', perbarui);
 })();
