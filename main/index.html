@@ -21,6 +21,8 @@ img{max-width:100%;display:block}
 [hidden]{display:none!important}
 #latar{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
 #app{max-width:480px;margin:auto;min-height:100%;padding:calc(12px + var(--atas)) 16px calc(112px + var(--bawah))}
+/* Di mode layar penuh, iPhone memendekkan layar setinggi baris jam kalau isi halaman pas atau lebih pendek, sehingga bar bawah terangkat. Halaman dibuat sedikit lebih tinggi supaya bar selalu menempel ke tepi. */
+@media(display-mode:standalone){#app{min-height:calc(100dvh + var(--atas) + 1px)}}
 .panel{background:var(--kertas);border:3px solid var(--kayu);border-radius:20px;box-shadow:0 5px 0 var(--kayu);padding:16px;margin-bottom:18px}
 .atas{display:flex;align-items:center;gap:10px}
 .papan{flex:1;background:var(--kayu);color:#fff;border-radius:16px;padding:9px 14px;box-shadow:0 4px 0 #351d0b}
@@ -73,7 +75,8 @@ nav img{width:36px;height:36px;object-fit:contain;margin:0 auto 3px}
 nav [aria-current]{background:#7b4c28;color:#fff}
 nav .catat{color:#fff;font-size:16px}
 nav .catat img{width:72px;height:72px;margin-top:-36px}
-dialog{border:3px solid var(--kayu);border-radius:24px;background:var(--kertas);color:var(--tinta);padding:18px 16px;width:min(100vw - 20px,460px);max-height:calc(100dvh - 24px);overflow-y:auto}
+dialog{border:3px solid var(--kayu);border-radius:24px;background:var(--kertas);color:var(--tinta);padding:18px 16px;width:min(100vw - 20px,460px);top:var(--atas);bottom:var(--bawah);max-height:calc(100dvh - 16px - var(--atas) - var(--bawah));overflow-y:auto;overscroll-behavior:contain}
+dialog:focus{outline:none}
 dialog::backdrop{background:#1d3f4dcc}
 .judul{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .judul h2{margin:0;font-size:24px}
@@ -84,6 +87,9 @@ dialog::backdrop{background:#1d3f4dcc}
 [aria-pressed=true]{border-color:var(--hijau2)!important;background:#dff0c4!important}
 label,.label{display:block;font-weight:800;font-size:15px;margin:14px 0 5px}
 input,select{width:100%;min-height:48px;border:3px solid #c39a5c;border-radius:14px;background:#fffdf6;padding:8px 12px;font-size:16px}
+/* Bentuk bawaan iPhone untuk kolom tanggal lebih lebar dari kartunya. */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
 .uang{display:flex;align-items:center;border:3px solid var(--kayu);border-radius:16px;background:#fffdf6;padding:0 14px;font-family:"Lilita One",Nunito,sans-serif;font-size:30px}
 .uang input{border:0;background:none;font-family:inherit;font-size:32px;text-align:right;min-height:60px;padding:4px 0 4px 8px;outline-offset:-2px}
 .cepat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
@@ -136,7 +142,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .piala{width:min(64vw,260px);margin:0 auto 14px;position:relative;z-index:1}
 .sinkron{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#123f4d;background:#e2f6fa;border-radius:12px;padding:5px 12px;margin:10px 0 0}
 .sinkron img{width:20px}
-.pesta{position:fixed;inset:0;z-index:30;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#2f8fb0 center/cover;color:#fff;text-align:center;border-radius:0;overflow:hidden;padding:calc(20px + var(--atas)) 20px calc(20px + var(--bawah))}
+.pesta.pesta{position:fixed;inset:0;z-index:30;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#2f8fb0 center/cover;color:#fff;text-align:center;border-radius:0;overflow:hidden;padding:calc(20px + var(--atas)) 20px calc(20px + var(--bawah))}
 .pesta[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .pesta h2,.pesta>p,.pesta .btn{position:relative;z-index:1}
 .pesta h2{font-size:42px;color:var(--tinta);margin:0}
@@ -373,9 +379,11 @@ function sinkron(){const e=$('#sinkron');if(!e)return;e.innerHTML=NYATA&&antre.l
 let F=null;
 function bukaForm(t){
   F=t?{...t,lama:t,bayar:utangDari(t)}:{jenis:'keluar',kategori:'Makan',jumlah:0,ket:'',tanggal:tgl(new Date()),hari:true};
-  gambarForm();$('#form').showModal();
+  gambarForm();bukaDialog($('#form'));
 }
-const bayarHutang=t=>{F={jenis:'keluar',kategori:'Bayar hutang',jumlah:0,ket:t.kategori,tanggal:tgl(new Date()),hari:true,bayar:t.id};gambarForm();$('#form').showModal()};
+/* Fokus ditaruh di kartunya, supaya tombol tutup tidak langsung berbingkai. */
+const bukaDialog=d=>{d.tabIndex=-1;d.showModal();d.focus();d.scrollTop=0};
+const bayarHutang=t=>{F={jenis:'keluar',kategori:'Bayar hutang',jumlah:0,ket:t.kategori,tanggal:tgl(new Date()),hari:true,bayar:t.id};gambarForm();bukaDialog($('#form'))};
 const batasBayar=()=>{const h=hutang().find(t=>t.id===F.bayar);return h?h.sisa+(F.lama?F.lama.jumlah:0):Infinity};
 function formHutang(t){
   F=t?{...t,lama:t}:{jenis:'hutang',kategori:'',jumlah:0,ket:'',tempo:'',tanggal:tgl(new Date()),hari:true};
@@ -388,7 +396,7 @@ function formHutang(t){
   <p class="kecil" style="margin-top:10px">Hutang tidak menambah isi dompet dan tidak menaikkan level. Kalau uangnya kamu terima tunai, catat juga di Masuk, kategori Pinjaman.</p>
   <p class="salah" id="salah" role="alert"></p><button class="btn penuh">Simpan</button>
   ${t?'<button type="button" class="btn bahaya penuh" style="margin-top:14px" data-hapus>Hapus hutang</button>':''}</form>`;
-  $('#form').showModal();
+  bukaDialog($('#form'));
 }
 function simpanHutang(){
   const s=x=>{$('#salah').textContent=x},d={id:F.lama?F.lama.id:'htg-'+idBaru(),jenis:'hutang',kategori:$('#kepada').value.trim(),jumlah:uangIsi(),tempo:$('#tempo').value,ket:$('#ket').value.trim(),tanggal:$('#tanggal').value};
@@ -460,7 +468,7 @@ function bukaAtur(){
   <p class="label">Suara di HP ini</p><div class="saklar">${[['musik','Musik latar'],['efek','Efek suara']].map(x=>`<button type="button" data-suara="${x[0]}" aria-pressed="${Bunyi.atur[x[0]]}">${x[1]}: ${Bunyi.atur[x[0]]?'nyala':'mati'}</button>`).join('')}</div>
   <p class="salah" id="salahAtur" role="alert"></p><button class="btn penuh">Simpan</button>
   ${NYATA?`<a class="btn polos penuh" style="margin-top:14px" href="${esc(S.url)}" target="_blank" rel="noopener">Buka spreadsheet</a>`:'<button type="button" class="btn polos penuh" style="margin-top:14px" data-ulang>Kembalikan data contoh</button>'}</form>`;
-  $('#atur').showModal();
+  bukaDialog($('#atur'));
 }
 async function simpanAtur(b){
   b.disabled=true;
