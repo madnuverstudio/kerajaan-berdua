@@ -32,7 +32,15 @@ img{max-width:100%;display:block}
 .bulat img{width:100%;height:100%;object-fit:contain}
 .dunia{position:relative;height:min(92vw,424px);margin:6px 0 4px}
 .dunia>*{position:absolute}
-.pulau{left:50%;top:0;width:78%;height:86%;margin-left:-39%;object-fit:contain;object-position:top}
+.pulau{left:50%;top:0;width:78%;height:86%;margin-left:-39%}
+.pulau>img{width:100%;height:100%;object-fit:contain;object-position:top}
+/* Selama masih ada hutang, monsternya melompat di depan rumah dan mendarat keras sampai pulaunya terguncang. */
+.ganggu{position:absolute;left:0;right:0;top:0;aspect-ratio:1;border:0;background:none;padding:0;pointer-events:none}
+.ganggu>*{position:absolute}
+.ganggu .si{left:37%;bottom:36%;width:43%;height:43%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:auto;filter:drop-shadow(0 3px 2px #0005)}
+.ganggu .debu{bottom:33%;width:24%;opacity:0}.ganggu .debu.a{left:27%}.ganggu .debu.b{left:67%}
+.ganggu .plang{left:50%;top:70%;transform:translateX(-50%) rotate(-2deg);background:var(--merah);color:#fff;border:3px solid #6d1d12;border-radius:12px;box-shadow:0 4px 0 #6d1d12;padding:5px 12px 6px;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
+.ganggu .plang b{display:block;font:400 21px/1.1 "Lilita One",Nunito,sans-serif}
 .orang{bottom:0;width:32%;height:55%}
 .orang.s{left:-1%}.orang.i{right:-1%}
 .orang .awan{position:absolute;bottom:0;left:0;width:100%}
@@ -41,6 +49,10 @@ img{max-width:100%;display:block}
 @media(prefers-reduced-motion:no-preference){
 .pulau{animation:naik 5s ease-in-out infinite alternate}.orang.s{animation:naik 3.6s ease-in-out infinite alternate}.orang.i{animation:naik 4.2s ease-in-out infinite alternate-reverse}
 @keyframes naik{to{transform:translateY(-7px)}}
+.goyang{transform-origin:50% 60%;animation:goyang 2.4s linear infinite}.ganggu .si{animation:lompatganggu 2.4s linear infinite}.ganggu .debu{animation:debu 2.4s ease-out infinite}
+@keyframes lompatganggu{0%,18%{transform:none}28%{transform:scale(1.1,.86)}44%{transform:translateY(-26%) scale(.95,1.06) rotate(-5deg);animation-timing-function:ease-in}56%{transform:scale(1.18,.78)}66%{transform:scale(.97,1.04)}74%,100%{transform:none}}
+@keyframes goyang{0%,55%{transform:none}58%{transform:translate(-5px,4px) rotate(-1.8deg)}63%{transform:translate(5px,0) rotate(1.6deg)}68%{transform:translate(-4px,2px) rotate(-1.2deg)}74%{transform:translate(3px,0) rotate(.8deg)}80%{transform:translate(-1px,0) rotate(-.4deg)}86%,100%{transform:none}}
+@keyframes debu{0%,54%{opacity:0;transform:scale(.3)}60%{opacity:.95;transform:scale(.8)}82%,100%{opacity:0;transform:translateY(-10px) scale(1.25)}}
 .jatuh{animation:jatuh linear forwards}@keyframes jatuh{to{transform:translateY(115vh) rotate(500deg)}}
 .lompat{animation:lompat .7s cubic-bezier(.2,1.6,.4,1)}@keyframes lompat{from{transform:scale(.5)}}
 }
@@ -317,7 +329,9 @@ const panelGrafik=()=>{const D=deret();return`<section class="panel"><div class=
 const orang=()=>S.solo?[S.peran]:['suami','istri'];
 const gelar=l=>S.solo?SENDIRI[S.peran][l]:LEVEL[l][1];
 const alt=(r,l)=>(S.solo?'Karakter kamu':r==='suami'?'Suami':'Istri')+' level '+(l+1);
-const dunia=l=>`<div class="dunia">${img('rumah'+(l+1),'pulau',LEVEL[l][0])}
+const pengganggu=()=>{const A=hutang().filter(t=>t.sisa);if(!A.length)return'';const n=rp(A.reduce((x,t)=>x+t.sisa,0));
+  return`<button class="ganggu" data-tab="hutang" aria-label="Monster hutang mengganggu rumah. Total hutang ${n}. Buka halaman hutang">${img('awan','debu a')}${img('awan','debu b')}${img('monster'+Math.max(...A.map(t=>tingkat(t.jumlah))),'si')}<span class="plang">Total hutang<b>${n}</b></span></button>`};
+const dunia=(l,ganggu='')=>`<div class="dunia"><div class="pulau">${img('rumah'+(l+1),ganggu?'goyang':'',LEVEL[l][0])}${ganggu}</div>
 ${orang().map(r=>`<div class="orang ${S.solo?'s':r[0]}">${img('awan','awan')}${img(r+(l+1),'badan',alt(r,l))}<b>${esc(S.pemain[r].nama)}</b></div>`).join('')}</div>`;
 /* Hutang bisa milik salah satu atau berdua. Catatan lain selalu milik yang mencatat. */
 const namaPemilik=r=>r==='berdua'?'Berdua':S.pemain[r].nama;
@@ -338,7 +352,7 @@ rumah(){
   [S.tx.some(t=>t.jenis==='tabung'&&t.tanggal>=mgg&&t.tanggal<=hari),'peti','Menabung minggu ini','Isi peti harta sekali dalam 7 hari'],
   [msk>0&&klr<msk,'bintang','Belanja di bawah pemasukan',msk?`Terpakai ${Math.round(klr/msk*100)}% dari pemasukan bulan ini`:'Catat pemasukan bulan ini dulu']];
   return`<header class="atas"><div class="papan"><h1>Level ${l+1}: ${LEVEL[l][0]}</h1><p>${gelar(l)}</p></div><button class="bulat" data-atur aria-label="Pengaturan">${img('gerigi')}</button></header>
-  <div id="sinkron"></div>${dunia(l)}
+  <div id="sinkron"></div>${dunia(l,pengganggu())}
   <section class="panel"><div class="harta">${img('peti')}<span class="kecil">${S.solo?"Tabungan kamu":"Tabungan berdua"}</span><span class="besar">${rp(n)}</span></div>
   <div class="bar" role="progressbar" aria-label="Menuju level berikutnya" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
   <p class="kecil">${akhir?`Level tertinggi tercapai. Istana ini milik ${S.solo?'kamu':'kalian'}!`:`Kurang <b>${rp(b-n)}</b> lagi untuk naik ke ${LEVEL[l+1][0]}`}</p>
