@@ -94,7 +94,7 @@ dialog::backdrop{background:#1d3f4dcc}
 .judul h2{margin:0;font-size:24px}
 .tutup{width:44px;height:44px;border:0;background:none;padding:2px}
 .jenis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.jenis button{border:3px solid #d9b98a;background:#fffaf0;border-radius:14px;padding:6px 2px;font-size:14px;font-weight:800;min-height:72px}
+.jenis button{border:3px solid #d9b98a;background:#fffaf0;border-radius:14px;padding:6px 0;font-size:min(14px,3.7vw);font-weight:800;min-height:72px}
 .jenis img{width:34px;height:34px;object-fit:contain;margin:0 auto 2px}
 [aria-pressed=true]{border-color:var(--hijau2)!important;background:#dff0c4!important}
 label,.label{display:block;font-weight:800;font-size:15px;margin:14px 0 5px}
@@ -105,12 +105,17 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 .uang{display:flex;align-items:center;border:3px solid var(--kayu);border-radius:16px;background:#fffdf6;padding:0 14px;font-family:"Lilita One",Nunito,sans-serif;font-size:30px}
 .uang input{border:0;background:none;font-family:inherit;font-size:32px;text-align:right;min-height:60px;padding:4px 0 4px 8px;outline-offset:-2px}
 .cepat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
-.cepat button{min-height:44px;border:2px solid #c39a5c;background:var(--kertas2);border-radius:12px;font-weight:800;font-size:13px;padding:4px 0;white-space:nowrap}
+.cepat button{min-height:44px;border:2px solid #c39a5c;background:var(--kertas2);border-radius:12px;font-weight:800;font-size:min(13px,3.35vw);padding:4px 0;white-space:nowrap}
 .kat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.kat button{border:3px solid transparent;background:#fffaf0;border-radius:14px;font-size:13px;line-height:1.15;font-weight:800;padding:6px 2px;min-height:78px}
-.kat img{width:42px;height:42px;object-fit:contain;margin:0 auto 3px}
+.kat button{border:3px solid transparent;background:#fffaf0;border-radius:14px;font-size:min(13px,3.35vw);line-height:1.15;font-weight:800;padding:4px 0;min-height:66px}
+.kat img{width:38px;height:38px;object-fit:contain;margin:0 auto 3px}
+/* Pilihan terakhir yang sendirian di barisnya dibuat selebar kartu dan pendek. */
+.kat button:last-child:nth-child(4n+1){grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:4px}
+.kat button:last-child:nth-child(4n+1) img{width:32px;height:32px;margin:0}
+.jenislangganan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.jenislangganan[hidden]{display:none}
+.jenislangganan button{min-height:44px;border:3px solid #c39a5c;background:var(--kertas2);border-radius:12px;font-weight:800;font-size:14px;padding:4px 0}
 .dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.salah{color:var(--merah);font-weight:800;min-height:22px;margin:8px 0}
+.salah{color:var(--merah);font-weight:800;min-height:22px;margin:8px 0}dialog .salah:empty{min-height:0;margin:0 0 10px}
 .bulan{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .bulan h2{margin:0;text-align:center}
 .bulan button{width:48px;height:48px;border:3px solid var(--kayu);border-radius:14px;background:var(--kertas2);font:26px/1 "Lilita One",sans-serif}
@@ -179,8 +184,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=a7994b1b"></script>
-<script>window.VERSI="a7994b1b";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=a7994b1b`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=a0c9424c"></script>
+<script>window.VERSI="a0c9424c";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=a0c9424c`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -201,10 +206,12 @@ const SENDIRI={suami:['Pengembara Lusuh','Perantau Sederhana','Petani Rajin','Pe
 const JENIS={keluar:['Keluar','baju','Pengeluaran'],masuk:['Masuk','gaji','Pemasukan'],tabung:['Nabung','peti','Menabung'],ambil:['Ambil','dompet','Ambil tabungan']};
 JENIS.keluar[1]='turun';JENIS.masuk[1]='naik';
 const KAT={
-keluar:[['Makan','makan'],['Dapur','dapur'],['Tagihan','listrik'],['Transport','transport'],['Sekolah','sekolah'],['Kesehatan','sehat'],['Rumah','rumah'],['Hiburan','hiburan'],['Pakaian','baju'],['Sedekah','sedekah'],['Hadiah','hadiah'],['Lainnya','lain']],
+keluar:[['Makan','makan'],['Dapur','dapur'],['Tagihan','listrik'],['Langganan','langganan'],['Transport','transport'],['Sekolah','sekolah'],['Kesehatan','sehat'],['Rumah','rumah'],['Hiburan','hiburan'],['Pakaian','baju'],['Sedekah','sedekah'],['Hadiah','hadiah'],['Lainnya','lain']],
 masuk:[['Gaji','gaji'],['Usaha','usaha'],['Bonus','hadiah'],['Pinjaman','dompet'],['Lainnya','koin']],
 tabung:[['Tabungan','peti'],['Dana darurat','sehat'],['Rumah impian','rumah'],['Pendidikan','sekolah']],
 ambil:[['Tabungan','peti'],['Dana darurat','sehat'],['Rumah impian','rumah'],['Pendidikan','sekolah']]};
+/* Pilihan cepat untuk kategori Langganan, disimpan sebagai keterangan supaya di Catatan terlihat langganan apa. */
+const LANGGANAN=['Aplikasi','Wifi','Paketan'];
 const ikon=t=>t.jenis==='hutang'?'monster'+tingkat(t.jumlah):utangDari(t)?'monster4':((KAT[t.jenis]||[]).find(k=>k[0]===t.kategori)||[0,t.jenis==='masuk'?'koin':'lain'])[1];
 
 
@@ -404,6 +411,7 @@ function bukaForm(t){
 }
 /* Fokus ditaruh di kartunya, supaya tombol tutup tidak langsung berbingkai. */
 const bukaDialog=d=>{d.tabIndex=-1;d.showModal();d.focus();d.scrollTop=0};
+const tandaiLangganan=()=>document.querySelectorAll('[data-langganan]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.langganan===$('#ket').value));
 const bayarHutang=t=>{F={jenis:'keluar',kategori:'Bayar hutang',jumlah:0,ket:t.kategori,tanggal:tgl(new Date()),hari:true,bayar:t.id};gambarForm();bukaDialog($('#form'))};
 const batasBayar=()=>{const h=hutang().find(t=>t.id===F.bayar);return h?h.sisa+(F.lama?F.lama.jumlah:0):Infinity};
 function formHutang(t){
@@ -434,7 +442,7 @@ function gambarForm(){
   ${F.bayar?`<div class="misi">${img(ikon(F.lama||S.tx.find(t=>t.id===F.bayar)))}<div><b>${esc(F.ket)}</b>${isFinite(batasBayar())?`<span class="kecil">Sisa hutang ${rp(batasBayar())}</span>`:''}</div></div>`:`<div class="jenis">${Object.keys(JENIS).map(k=>`<button type="button" data-jenis="${k}" aria-pressed="${F.jenis===k}">${img(JENIS[k][1])}${JENIS[k][0]}</button>`).join('')}</div>`}
   <label for="uang">Jumlah</label><div class="uang">Rp<input id="uang" inputmode="numeric" autocomplete="off" placeholder="0" value="${F.jumlah?angka(F.jumlah):''}"></div>
   <div class="cepat">${[10,20,50,100,500].map(x=>`<button type="button" data-tambah="${x*1000}">+${x} rb</button>`).join('')}</div>
-  ${F.bayar?(isFinite(batasBayar())?`<button type="button" class="btn polos penuh" style="margin-top:12px" data-lunas="${batasBayar()}">Bayar lunas ${rp(batasBayar())}</button>`:''):`<p class="label">Untuk apa</p><div class="kat">${KAT[F.jenis].map(k=>`<button type="button" data-kat="${k[0]}" aria-pressed="${F.kategori===k[0]}">${img(k[1])}${k[0]}</button>`).join('')}</div>`}
+  ${F.bayar?(isFinite(batasBayar())?`<button type="button" class="btn polos penuh" style="margin-top:12px" data-lunas="${batasBayar()}">Bayar lunas ${rp(batasBayar())}</button>`:''):`<p class="label">Untuk apa</p><div class="kat">${KAT[F.jenis].map(k=>`<button type="button" data-kat="${k[0]}" aria-pressed="${F.kategori===k[0]}">${img(k[1])}${k[0]}</button>`).join('')}</div><div class="jenislangganan" role="group" aria-label="Jenis langganan" ${F.kategori==='Langganan'?'':'hidden'}>${LANGGANAN.map(x=>`<button type="button" data-langganan="${x}" aria-pressed="${F.ket===x}">${x}</button>`).join('')}</div>`}
   <div class="dua"><div><label for="ket">Keterangan</label><input id="ket" maxlength="120" placeholder="Boleh kosong" value="${esc(F.ket)}"></div><div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" value="${F.tanggal}"></div></div>
   <p class="salah" id="salah" role="alert"></p><button class="btn penuh">Simpan</button>
   ${F.lama?'<button type="button" class="btn bahaya penuh" style="margin-top:14px" data-hapus>Hapus catatan</button>':''}</form>`;
@@ -564,7 +572,13 @@ document.addEventListener('click',e=>{
   else if(d.bulan){S.bulan=d.bulan;gambar()}
   else if(d.rentang){S.rentang=+d.rentang;gambar()}
   else if(d.jenis){tahan();if(F.jenis!==d.jenis){F.jenis=d.jenis;F.kategori=KAT[d.jenis][0][0]}gambarForm()}
-  else if(d.kat){F.kategori=d.kat;document.querySelectorAll('[data-kat]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(d.kat){
+    F.kategori=d.kat;document.querySelectorAll('[data-kat]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    const l=$('.jenislangganan');l.hidden=d.kat!=='Langganan';
+    if(l.hidden&&LANGGANAN.includes($('#ket').value))$('#ket').value='';
+    tandaiLangganan();
+  }
+  else if(d.langganan){$('#ket').value=d.langganan;tandaiLangganan()}
   else if(d.tambah)$('#uang').value=angka(uangIsi()+ +d.tambah);
   else if('hapus'in d)hapus(F.lama);
 });
@@ -572,6 +586,7 @@ for(const[j,f]of[['pointerover',b=>b.dataset.bulan],['pointerout',()=>S.bulan],[
 let lebar=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lebar){lebar=innerWidth;gambarGrafik()}});
 document.addEventListener('input',e=>{
   const i=e.target;
+  if(i.id==='ket')tandaiLangganan();
   if(i.id==='uang'){const n=uangIsi();i.value=n?angka(n):''}
   if(i.id==='tanggal')F.ganti=true;
   if(i.id==='mode'){$('#bagianDia').hidden=i.value==='solo';$('#infoMode').textContent=INFO[i.value]}
