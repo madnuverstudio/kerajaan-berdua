@@ -365,6 +365,12 @@ function teks_(s, n) { return String(s == null ? '' : s).trim().slice(0, n); }
 /** Isi kolom Siapa. Dalam mode sendiri dipakai "Saya". */
 function labelSiapa_(p, peran) { return p.suami.email && p.istri.email ? sebutan_(peran) : 'Saya'; }
 
+/** Pemilik hutang boleh dipilih, termasuk milik berdua. Tanpa pilihan yang sah dipakai label bawaan. */
+function labelHutang_(p, siapa, bawaan) {
+  const pilihan = { suami: 'Suami', istri: 'Istri', berdua: 'Berdua' };
+  return p.suami.email && p.istri.email && Object.prototype.hasOwnProperty.call(pilihan, siapa || '') ? pilihan[siapa] : bawaan;
+}
+
 function peranBaris_(teks, p) {
   const t = String(teks).trim().toLowerCase();
   return t === 'istri' || t === 'suami' ? t : p.utama;
@@ -415,7 +421,7 @@ function barisHutang_(d, siapa) {
 }
 
 function tambahHutang_(k, d) {
-  const b = barisHutang_(d, labelSiapa_(k.isi.app, k.peran));
+  const b = barisHutang_(d, labelHutang_(k.isi.app, d.siapa, labelSiapa_(k.isi.app, k.peran)));
   return kunci_(LockService.getScriptLock(), function () {
     const h = baca_(k.id).hutang;
     if (!cariBaris_(h, d.id)) {
@@ -431,7 +437,7 @@ function ubahHutang_(k, d) {
   return kunci_(LockService.getScriptLock(), function () {
     const h = baca_(k.id).hutang, y = cariBaris_(h, d.id);
     if (!y) throw new Error('Hutang ini sudah dihapus.');
-    tulis_(k.id, 'Hutang!A' + y + ':F' + y, [barisHutang_(d, h[y - 2][1])]);
+    tulis_(k.id, 'Hutang!A' + y + ':F' + y, [barisHutang_(d, labelHutang_(k.isi.app, d.siapa, h[y - 2][1]))]);
     return { id: d.id };
   });
 }
@@ -473,7 +479,8 @@ function muat_(k) {
       rumus_(k.id, 'Hutang!G' + y, [[rumusSisa_(y)]]);
     }
     tx.push({
-      id: r[7], tanggal: tanggal_(r[0]), siapa: peranBaris_(r[1], p), jenis: 'hutang', kategori: String(r[2]),
+      id: r[7], tanggal: tanggal_(r[0]),
+      siapa: String(r[1]).trim().toLowerCase() === 'berdua' ? 'berdua' : peranBaris_(r[1], p), jenis: 'hutang', kategori: String(r[2]),
       jumlah: jumlah, tempo: typeof r[4] === 'number' ? tanggal_(r[4]) : '', ket: String(r[5] || ''), pada: 0
     });
   });
