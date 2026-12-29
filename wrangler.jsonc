@@ -1,6 +1,6 @@
 {
-  "name": "kerajaan-pengingat",
-  "main": "src/index.js",
+  "name": "kerajaan-berdua",
+  "main": "pengingat/src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "observability": { "enabled": true },
