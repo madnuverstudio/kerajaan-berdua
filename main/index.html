@@ -205,8 +205,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=dc69f3b4"></script>
-<script>window.VERSI="dc69f3b4";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=dc69f3b4`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=3c68385b"></script>
+<script>window.VERSI="3c68385b";window.PENGINGAT="";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=3c68385b`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -297,7 +297,7 @@ async function kuras(){
       macet=true;if(e.jawab)kabar('Belum tersimpan: '+e.message);else break}
   }
   mengirim=false;sinkron();
-  if(antre.length&&!macet)kuras();
+  if(antre.length&&!macet)kuras();else Ingat.lapor();
 }
 async function muat(diam){
   try{
@@ -305,12 +305,12 @@ async function muat(diam){
     if(r.status!=='siap'){gerbang(r);return}
     pakai(r);
     if(!diam||!document.querySelector('dialog[open]'))gambar();
-    kuras();
+    if(antre.length)kuras();else Ingat.lapor();
   }catch(e){if(!diam)gagal(e)}
 }
 function pakai(r){
   if(NYATA&&milik!==r.url+r.email){milik=r.url+r.email;antre=ambilSimpan('antre:'+milik,[])}
-  S.undangan=r.undangan||'';S.notif=r.notif||'';Object.assign(S,{peran:r.peran,pemain:r.pemain,target:r.target,url:r.url,pemilik:r.pemilik,email:r.email,solo:NYATA?!(r.pemain.suami.email&&r.pemain.istri.email):r.solo});S.tx=antre.filter(a=>!rcn(a)).reduce(terapkan,r.tx);S.rencana=antre.filter(rcn).reduce(terapkan,r.rencana||[])}
+  S.undangan=r.undangan||'';Object.assign(S,{peran:r.peran,pemain:r.pemain,target:r.target,url:r.url,pemilik:r.pemilik,email:r.email,solo:NYATA?!(r.pemain.suami.email&&r.pemain.istri.email):r.solo});S.tx=antre.filter(a=>!rcn(a)).reduce(terapkan,r.tx);S.rencana=antre.filter(rcn).reduce(terapkan,r.rencana||[])}
 
 /* ---------- Hitungan ---------- */
 /* ---------- Rencana: batas belanja, tagihan rutin, target impian, aksesoris ---------- */
@@ -681,16 +681,29 @@ function rayakan(judul,teks,isi){
   p.showModal();
 }
 
-/* ---------- Pengingat malam ---------- */
+/* ---------- Pengingat malam ----------
+   Pengirimnya ada di folder pengingat/. Yang dikirim ke sana hanya kode acak orang ini, tanda sudah mencatat hari ini, dan alamat notifikasi HP. */
 const Ingat={
-  ada:()=>NYATA&&!!window.MASUK&&!!S.notif,
+  kunci:'',
+  ada:()=>NYATA&&!!window.PENGINGAT,
   bisa:()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
+  async kode(){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.url+'|'+S.email)))].map(b=>b.toString(16).padStart(2,'0')).join('')},
+  async minta(jalan,isi){let r;try{r=await(await fetch(PENGINGAT+jalan,isi?{method:'POST',body:JSON.stringify({kode:await Ingat.kode(),...isi})}:{})).json()}catch(e){throw new Error('layanan pengingat tidak bisa dihubungi.')}if(r.salah||r.ok===false)throw new Error('layanan notifikasi menolak ('+(r.salah||r.status)+').');return r},
   async langganan(){const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager.getSubscription()},
+  async nyala(){return Ingat.bisa()&&Notification.permission==='granted'&&await Ingat.langganan().catch(()=>null)},
+  /* Memberi tahu pengirim sekali sehari bahwa orang ini sudah mencatat. */
+  async lapor(){
+    if(!Ingat.ada()||!S.email||antre.length)return;
+    const h=tgl(new Date()),k=h+S.email;
+    if(ambilSimpan('lapor','')===k||!S.tx.some(t=>t.siapa===S.peran&&(t.tanggal===h||t.pada&&tgl(new Date(t.pada))===h)))return;
+    if(!await Ingat.nyala())return;
+    try{await Ingat.minta('/catat',{});simpan('lapor',k)}catch(e){/* dicoba lagi saat data dimuat berikutnya */}},
   async tampil(){
     const e=$('#ingat');if(!e)return;
     if(!Ingat.bisa()){e.innerHTML='<p class="kecil">Buka aplikasi dari ikon di layar utama HP. Di iPhone, perlu iOS 16.4 atau lebih baru.</p>';return}
-    const l=await Ingat.langganan().catch(()=>0),n=!!l&&Notification.permission==='granted';
-    e.innerHTML=`<button type="button" class="btn polos penuh" data-ingat="${n?'':'1'}" aria-pressed="${n}">Pengingat jam 9 malam: ${n?'nyala':'mati'}</button><p class="kecil" style="margin-top:8px">Muncul hanya kalau hari itu kamu belum mencatat${S.solo?'':', walaupun pasangan sudah'}.</p>`},
+    const n=!!await Ingat.nyala();
+    e.innerHTML=`<button type="button" class="btn polos penuh" data-ingat="${n?'':'1'}" aria-pressed="${n}">Pengingat jam 9 malam: ${n?'nyala':'mati'}</button><p class="kecil" style="margin-top:8px">Muncul hanya kalau hari itu kamu belum mencatat${S.solo?'':', walaupun pasangan sudah'}.</p>`;
+    if(!Ingat.kunci)Ingat.minta('/kunci').then(r=>Ingat.kunci=r.kunci).catch(()=>{})},
   async ganti(b,nyala){
     b.disabled=true;const salah=t=>{const x=$('#salahAtur');if(x)x.textContent=t};salah('');
     try{
@@ -699,14 +712,16 @@ const Ingat={
         const z=await Notification.requestPermission();
         if(z!=='granted'){salah('Notifikasi belum diizinkan. Buka Pengaturan iPhone, pilih Notifikasi, lalu Kerajaan.');return}
         await navigator.serviceWorker.register('notif.js');const r=await navigator.serviceWorker.ready;
-        const k=Uint8Array.from(atob(S.notif.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+        const p=Ingat.kunci||(await Ingat.minta('/kunci')).kunci,k=Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
         let l=await r.pushManager.getSubscription();
-        const sama=l&&l.options&&l.options.applicationServerKey&&String(new Uint8Array(l.options.applicationServerKey))===String(k);
-        if(l&&!sama){await l.unsubscribe();l=null}
+        const lama=l&&l.options&&l.options.applicationServerKey;
+        if(l&&!(lama&&String(new Uint8Array(lama))===String(k))){await l.unsubscribe();l=null}
         l=l||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
-        await panggil('notif',{alamat:l.endpoint,nyala:true});
-        r.showNotification('Pengingat sudah nyala',{body:'Notifikasi seperti ini muncul sekitar jam 9 malam kalau hari itu kamu belum mencatat.',icon:'../ikon-192.png',tag:'pengingat'}).catch(()=>{});
-      }else{const l=await Ingat.langganan();if(l){await panggil('notif',{alamat:l.endpoint,nyala:false});await l.unsubscribe()}}
+        /* Notifikasi pertama adalah contoh, dikirim sungguhan supaya ketahuan kalau jalurnya bermasalah. */
+        await(await caches.open('pengingat')).put('contoh',new Response('1'));
+        try{await Ingat.minta('/langganan',{alamat:l.endpoint,nyala:true})}catch(e){await l.unsubscribe();throw e}
+        simpan('lapor','');Ingat.lapor();
+      }else{const l=await Ingat.langganan();if(l){await Ingat.minta('/langganan',{alamat:l.endpoint,nyala:false});await l.unsubscribe()}}
     }catch(e){salah('Pengingat belum bisa diubah: '+e.message)}
     finally{b.disabled=false;Ingat.tampil()}}
 };

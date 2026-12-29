@@ -1,0 +1,11 @@
+{
+  "name": "kerajaan-pengingat",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Jam 14.00 UTC = 21.00 WIB
+  "triggers": { "crons": ["0 14 * * *"] },
+  "durable_objects": { "bindings": [{ "name": "PENGINGAT", "class_name": "Pengingat" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pengingat"] }]
+}
