@@ -190,8 +190,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=8f586d8e"></script>
-<script>window.VERSI="8f586d8e";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=8f586d8e`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=7c869d2e"></script>
+<script>window.VERSI="7c869d2e";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=7c869d2e`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -412,7 +412,7 @@ function sinkron(){const e=$('#sinkron');if(!e)return;e.innerHTML=NYATA&&antre.l
 /* ---------- Formulir ---------- */
 let F=null;
 function bukaForm(t){
-  F=t?{...t,lama:t,bayar:utangDari(t)}:{jenis:'keluar',kategori:'Makan',jumlah:0,ket:'',tanggal:tgl(new Date()),hari:true};
+  F=t?{...t,lama:t,bayar:utangDari(t)}:{jenis:'keluar',kategori:'Makan',jumlah:0,ket:'',siapa:S.peran,tanggal:tgl(new Date()),hari:true};
   gambarForm();bukaDialog($('#form'));
 }
 /* Fokus ditaruh di kartunya, supaya tombol tutup tidak langsung berbingkai. */
@@ -423,13 +423,13 @@ const batasBayar=()=>{const h=hutang().find(t=>t.id===F.bayar);return h?h.sisa+(
 function formHutang(t){
   F=t?{...t,lama:t}:{jenis:'hutang',kategori:'',jumlah:0,ket:'',tempo:'',siapa:S.peran,tanggal:tgl(new Date()),hari:true};
   $('#form').innerHTML=`<form id="isiHutang" novalidate><div class="judul"><h2>${t?'Ubah hutang':'Catat hutang'}</h2><button type="button" class="tutup" data-tutup aria-label="Tutup">${img('silang')}</button></div>
-  ${S.solo?'':`<p class="label" id="lPemilik">Hutang siapa</p><div class="milik" role="group" aria-labelledby="lPemilik">${['suami','istri','berdua'].map(r=>`<button type="button" data-pemilik="${r}" aria-pressed="${F.siapa===r}">${fotoPemilik(r)}${esc(namaPemilik(r))}</button>`).join('')}</div>`}
+  ${pilihPemilik()}
   <label for="kepada">Hutang ke siapa atau untuk apa</label><input id="kepada" maxlength="30" autocomplete="off" placeholder="Contoh: Cicilan motor" value="${esc(F.kategori)}">
   <label for="uang">Jumlah hutang</label><div class="uang">Rp<input id="uang" inputmode="numeric" autocomplete="off" placeholder="0" value="${F.jumlah?angka(F.jumlah):''}"></div>
   <div class="cepat">${[100,500,1000,5000,10000].map(x=>`<button type="button" data-tambah="${x*1000}">+${x<1000?x+' rb':x/1000+' jt'}</button>`).join('')}</div>
   <div class="dua"><div><label for="tempo">Jatuh tempo</label><input id="tempo" type="date" value="${esc(F.tempo||'')}"></div><div><label for="tanggal">Tanggal hutang</label><input id="tanggal" type="date" value="${F.tanggal}"></div></div>
   <label for="ket">Keterangan</label><input id="ket" maxlength="120" placeholder="Boleh kosong" value="${esc(F.ket)}">
-  <p class="kecil" style="margin-top:10px">Hutang tidak menambah isi dompet dan tidak menaikkan level. Kalau uangnya kamu terima tunai, catat juga di Masuk, kategori Pinjaman.</p>
+  <p class="kecil" style="margin-top:10px">Hutang tidak menambah isi dompet dan tidak menaikkan level. Kalau pinjam uang tunai, catat lewat Masuk > Pinjaman saja, hutangnya tercatat otomatis.</p>
   <p class="salah" id="salah" role="alert"></p><button class="btn penuh">Simpan</button>
   ${t?'<button type="button" class="btn bahaya penuh" style="margin-top:14px" data-hapus>Hapus hutang</button>':''}</form>`;
   bukaDialog($('#form'));
@@ -443,18 +443,24 @@ function simpanHutang(){
   if(F.lama)kirim('ubah',d);else kirim('tambah',{siapa:S.peran,...d,pada:Date.now()});
   $('#form').close();gambar();Bunyi.main('pukul');kabar(F.lama?'Tersimpan.':'Monster baru muncul. Bayar sedikit demi sedikit sampai kalah.');
 }
+/* Pilihan pemilik hutang, dipakai di Catat hutang dan di Masuk > Pinjaman. */
+const pilihPemilik=()=>S.solo?'':`<p class="label" id="lPemilik">Hutang siapa</p><div class="milik" role="group" aria-labelledby="lPemilik">${['suami','istri','berdua'].map(r=>`<button type="button" data-pemilik="${r}" aria-pressed="${F.siapa===r}">${fotoPemilik(r)}${esc(namaPemilik(r))}</button>`).join('')}</div>`;
+/* Uang pinjaman masuk ke dompet sekaligus menjadi hutang baru. Catatan lama tidak membuat hutang lagi saat diubah. */
+const isianPinjaman=()=>`<div id="pinjam" ${F.kategori==='Pinjaman'?'':'hidden'}>${F.lama?'<p class="kecil" style="margin-top:10px">Ini hanya uang yang masuk ke dompet. Hutangnya diubah di halaman Monster hutang.</p>'
+  :`<label for="kepada">Pinjam ke siapa</label><input id="kepada" maxlength="30" autocomplete="off" placeholder="Contoh: Koperasi" value="${esc(F.kepada||'')}">${pilihPemilik()}
+  <div class="dua"><div><label for="tempo">Jatuh tempo</label><input id="tempo" type="date" value="${esc(F.tempo||'')}"></div><div><label for="kembali">Total bayar</label><input id="kembali" inputmode="numeric" autocomplete="off" placeholder="Kalau ada bunga" value="${F.kembali?angka(F.kembali):''}"></div></div>`}</div>`;
 function gambarForm(){
   $('#form').innerHTML=`<form id="isi" novalidate><div class="judul"><h2>${F.bayar?(F.lama?'Ubah pembayaran':'Bayar hutang'):F.lama?'Ubah catatan':'Catat'}</h2><button type="button" class="tutup" data-tutup aria-label="Tutup">${img('silang')}</button></div>
   ${F.bayar?`<div class="misi">${img(ikon(F.lama||S.tx.find(t=>t.id===F.bayar)))}<div><b>${esc(F.ket)}</b>${isFinite(batasBayar())?`<span class="kecil">Sisa hutang ${rp(batasBayar())}</span>`:''}</div></div>`:`<div class="jenis">${Object.keys(JENIS).map(k=>`<button type="button" data-jenis="${k}" aria-pressed="${F.jenis===k}">${img(JENIS[k][1])}${JENIS[k][0]}</button>`).join('')}</div>`}
   <label for="uang">Jumlah</label><div class="uang">Rp<input id="uang" inputmode="numeric" autocomplete="off" placeholder="0" value="${F.jumlah?angka(F.jumlah):''}"></div>
   <div class="cepat">${[10,20,50,100,500].map(x=>`<button type="button" data-tambah="${x*1000}">+${x} rb</button>`).join('')}</div>
-  ${F.bayar?(isFinite(batasBayar())?`<button type="button" class="btn polos penuh" style="margin-top:12px" data-lunas="${batasBayar()}">Bayar lunas ${rp(batasBayar())}</button>`:''):`<p class="label">Untuk apa</p><div class="kat">${KAT[F.jenis].map(k=>`<button type="button" data-kat="${k[0]}" aria-pressed="${F.kategori===k[0]}">${img(k[1])}${k[0]}</button>`).join('')}</div><div class="jenislangganan" role="group" aria-label="Jenis langganan" ${F.kategori==='Langganan'?'':'hidden'}>${LANGGANAN.map(x=>`<button type="button" data-langganan="${x}" aria-pressed="${F.ket===x}">${x}</button>`).join('')}</div>`}
+  ${F.bayar?(isFinite(batasBayar())?`<button type="button" class="btn polos penuh" style="margin-top:12px" data-lunas="${batasBayar()}">Bayar lunas ${rp(batasBayar())}</button>`:''):`<p class="label">${F.jenis==='masuk'?'Dari mana':'Untuk apa'}</p><div class="kat">${KAT[F.jenis].map(k=>`<button type="button" data-kat="${k[0]}" aria-pressed="${F.kategori===k[0]}">${img(k[1])}${k[0]}</button>`).join('')}</div><div class="jenislangganan" role="group" aria-label="Jenis langganan" ${F.kategori==='Langganan'?'':'hidden'}>${LANGGANAN.map(x=>`<button type="button" data-langganan="${x}" aria-pressed="${F.ket===x}">${x}</button>`).join('')}</div>${F.jenis==='masuk'?isianPinjaman():''}`}
   <div class="dua"><div><label for="ket">Keterangan</label><input id="ket" maxlength="120" placeholder="Boleh kosong" value="${esc(F.ket)}"></div><div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" value="${F.tanggal}"></div></div>
   <p class="salah" id="salah" role="alert"></p><button class="btn penuh">Simpan</button>
   ${F.lama?'<button type="button" class="btn bahaya penuh" style="margin-top:14px" data-hapus>Hapus catatan</button>':''}</form>`;
 }
-const uangIsi=()=>+($('#uang').value.replace(/\D/g,'').slice(0,12)||0);
-const tahan=()=>{F.jumlah=uangIsi();F.ket=$('#ket').value;F.tanggal=$('#tanggal').value};
+const angkaDari=x=>+($(x).value.replace(/\D/g,'').slice(0,12)||0),uangIsi=()=>angkaDari('#uang');
+const tahan=()=>{F.jumlah=uangIsi();F.ket=$('#ket').value;F.tanggal=$('#tanggal').value;if($('#kembali')){F.kepada=$('#kepada').value.trim();F.tempo=$('#tempo').value;F.kembali=angkaDari('#kembali')}};
 function simpanForm(){
   tahan();
   const d={id:F.lama?F.lama.id:F.bayar?'byr-'+F.bayar.slice(4)+'-'+(Math.random().toString(36)+'00000000').slice(2,10):idBaru(),jenis:F.jenis,kategori:F.kategori,jumlah:F.jumlah,ket:F.ket.trim(),tanggal:F.hari&&!F.ganti?tgl(new Date()):F.tanggal};
@@ -464,12 +470,20 @@ function simpanForm(){
   if(F.bayar&&d.jumlah>batasBayar())return s('Sisa hutangnya hanya '+rp(batasBayar())+'.');
   const sisa=tabungan()-(F.lama?(F.lama.jenis==='tabung'?F.lama.jumlah:F.lama.jenis==='ambil'?-F.lama.jumlah:0):0);
   if(d.jenis==='ambil'&&d.jumlah>sisa)return s('Tabungan '+(S.solo?'kamu':'kalian')+' hanya '+rp(Math.max(0,sisa))+'.');
+  const pinjam=!F.lama&&d.jenis==='masuk'&&d.kategori==='Pinjaman';
+  if(pinjam){
+    if(!F.kepada)return s('Isi pinjam ke siapa.');
+    if(F.kembali&&F.kembali<d.jumlah)return s('Total bayar tidak boleh kurang dari jumlah pinjaman.');
+    kirim('tambah',{id:'htg-'+idBaru(),jenis:'hutang',kategori:F.kepada,jumlah:F.kembali||d.jumlah,tempo:F.tempo,ket:d.ket,tanggal:d.tanggal,siapa:F.siapa,pada:Date.now()});
+    d.ket=d.ket||F.kepada;
+  }
   const l=levelDari(tabungan());
   if(F.lama)kirim('ubah',d);else kirim('tambah',{...d,siapa:S.peran,pada:Date.now()});
   $('#form').close();gambar();
   const b=levelDari(tabungan()),h=F.bayar&&hutang().find(t=>t.id===F.bayar);
   if(h&&!h.sisa)return rayakan('Monster kalah!',esc(h.kategori)+' sudah lunas. Hebat!',img('monster4','piala','Monster hutang menyerah'));
   if(h){Bunyi.main('pukul');return kabar('Serangan berhasil. Sisa '+h.kategori+' '+rp(h.sisa)+'.')}
+  if(pinjam){Bunyi.main('pukul');return kabar('Uang masuk ke dompet, dan monster hutang '+F.kepada+' muncul.')}
   if(b<=l)Bunyi.main(d.jenis==='tabung'?'peti':'koin');
   if(b>l)pesta(b);else kabar(b<l?'Tersimpan. Tabungan turun ke level '+(b+1)+', ayo isi lagi.':d.jenis==='tabung'?'Mantap, peti harta bertambah '+rp(d.jumlah)+'.':'Tersimpan.');
 }
@@ -580,6 +594,7 @@ document.addEventListener('click',e=>{
   else if(d.jenis){tahan();if(F.jenis!==d.jenis){F.jenis=d.jenis;F.kategori=KAT[d.jenis][0][0]}gambarForm()}
   else if(d.kat){
     F.kategori=d.kat;document.querySelectorAll('[data-kat]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if($('#pinjam'))$('#pinjam').hidden=d.kat!=='Pinjaman';
     const l=$('.jenislangganan');l.hidden=d.kat!=='Langganan';
     if(l.hidden&&LANGGANAN.includes($('#ket').value))$('#ket').value='';
     tandaiLangganan();
@@ -597,7 +612,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.
 document.addEventListener('input',e=>{
   const i=e.target;
   if(i.id==='ket')tandaiLangganan();
-  if(i.id==='uang'){const n=uangIsi();i.value=n?angka(n):''}
+  if(i.id==='uang'||i.id==='kembali'){const n=angkaDari('#'+i.id);i.value=n?angka(n):''}
   if(i.id==='tanggal')F.ganti=true;
   if(i.id==='mode'){$('#bagianDia').hidden=i.value==='solo';$('#infoMode').textContent=INFO[i.value]}
   if(i.id==='cari'){S.cari=i.value;$('#daftar').innerHTML=daftar()}
