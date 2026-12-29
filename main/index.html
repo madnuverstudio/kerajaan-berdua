@@ -205,8 +205,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=f3e5e542"></script>
-<script>window.VERSI="f3e5e542";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=f3e5e542`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=dc69f3b4"></script>
+<script>window.VERSI="dc69f3b4";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=dc69f3b4`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -310,7 +310,7 @@ async function muat(diam){
 }
 function pakai(r){
   if(NYATA&&milik!==r.url+r.email){milik=r.url+r.email;antre=ambilSimpan('antre:'+milik,[])}
-  S.undangan=r.undangan||'';Object.assign(S,{peran:r.peran,pemain:r.pemain,target:r.target,url:r.url,pemilik:r.pemilik,email:r.email,solo:NYATA?!(r.pemain.suami.email&&r.pemain.istri.email):r.solo});S.tx=antre.filter(a=>!rcn(a)).reduce(terapkan,r.tx);S.rencana=antre.filter(rcn).reduce(terapkan,r.rencana||[])}
+  S.undangan=r.undangan||'';S.notif=r.notif||'';Object.assign(S,{peran:r.peran,pemain:r.pemain,target:r.target,url:r.url,pemilik:r.pemilik,email:r.email,solo:NYATA?!(r.pemain.suami.email&&r.pemain.istri.email):r.solo});S.tx=antre.filter(a=>!rcn(a)).reduce(terapkan,r.tx);S.rencana=antre.filter(rcn).reduce(terapkan,r.rencana||[])}
 
 /* ---------- Hitungan ---------- */
 /* ---------- Rencana: batas belanja, tagihan rutin, target impian, aksesoris ---------- */
@@ -681,6 +681,36 @@ function rayakan(judul,teks,isi){
   p.showModal();
 }
 
+/* ---------- Pengingat malam ---------- */
+const Ingat={
+  ada:()=>NYATA&&!!window.MASUK&&!!S.notif,
+  bisa:()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
+  async langganan(){const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager.getSubscription()},
+  async tampil(){
+    const e=$('#ingat');if(!e)return;
+    if(!Ingat.bisa()){e.innerHTML='<p class="kecil">Buka aplikasi dari ikon di layar utama HP. Di iPhone, perlu iOS 16.4 atau lebih baru.</p>';return}
+    const l=await Ingat.langganan().catch(()=>0),n=!!l&&Notification.permission==='granted';
+    e.innerHTML=`<button type="button" class="btn polos penuh" data-ingat="${n?'':'1'}" aria-pressed="${n}">Pengingat jam 9 malam: ${n?'nyala':'mati'}</button><p class="kecil" style="margin-top:8px">Muncul hanya kalau hari itu kamu belum mencatat${S.solo?'':', walaupun pasangan sudah'}.</p>`},
+  async ganti(b,nyala){
+    b.disabled=true;const salah=t=>{const x=$('#salahAtur');if(x)x.textContent=t};salah('');
+    try{
+      if(nyala){
+        /* iPhone hanya mau bertanya langsung sesudah tombol ditekan, jadi izin diminta paling awal. */
+        const z=await Notification.requestPermission();
+        if(z!=='granted'){salah('Notifikasi belum diizinkan. Buka Pengaturan iPhone, pilih Notifikasi, lalu Kerajaan.');return}
+        await navigator.serviceWorker.register('notif.js');const r=await navigator.serviceWorker.ready;
+        const k=Uint8Array.from(atob(S.notif.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+        let l=await r.pushManager.getSubscription();
+        const sama=l&&l.options&&l.options.applicationServerKey&&String(new Uint8Array(l.options.applicationServerKey))===String(k);
+        if(l&&!sama){await l.unsubscribe();l=null}
+        l=l||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+        await panggil('notif',{alamat:l.endpoint,nyala:true});
+        r.showNotification('Pengingat sudah nyala',{body:'Notifikasi seperti ini muncul sekitar jam 9 malam kalau hari itu kamu belum mencatat.',icon:'../ikon-192.png',tag:'pengingat'}).catch(()=>{});
+      }else{const l=await Ingat.langganan();if(l){await panggil('notif',{alamat:l.endpoint,nyala:false});await l.unsubscribe()}}
+    }catch(e){salah('Pengingat belum bisa diubah: '+e.message)}
+    finally{b.disabled=false;Ingat.tampil()}}
+};
+
 /* ---------- Pengaturan dan akun ---------- */
 function bukaAtur(){
   const dia=S.peran==='suami'?'istri':'suami';
@@ -693,9 +723,10 @@ function bukaAtur(){
   :`<label for="cobaSolo">Mode main</label><select id="cobaSolo"><option value="">Berdua</option><option value="1" ${S.solo?'selected':''}>Sendiri</option></select><label for="cobaPeran">Karakter saya</label><select id="cobaPeran"><option value="suami">Pria</option><option value="istri" ${S.peran==='istri'?'selected':''}>Wanita</option></select><p class="kecil" style="margin-top:8px">Di aplikasi asli, ini mengikuti akun Google yang masuk. Paling banyak dua akun yang diterima.</p>`}`}
   ${NYATA?undangan():''}
   <p class="label">Suara di HP ini</p><div class="saklar">${[['musik','Musik latar'],['efek','Efek suara']].map(x=>`<button type="button" data-suara="${x[0]}" aria-pressed="${Bunyi.atur[x[0]]}">${x[1]}: ${Bunyi.atur[x[0]]?'nyala':'mati'}</button>`).join('')}</div>
+  ${Ingat.ada()?'<p class="label">Pengingat di HP ini</p><div id="ingat"></div>':''}
   <p class="salah" id="salahAtur" role="alert"></p><button class="btn penuh">Simpan</button>
   ${NYATA?`<a class="btn polos penuh" style="margin-top:14px" href="${esc(S.url)}" target="_blank" rel="noopener">Buka spreadsheet</a>`:'<button type="button" class="btn polos penuh" style="margin-top:14px" data-ulang>Kembalikan data contoh</button>'}</form>`;
-  bukaDialog($('#atur'));
+  bukaDialog($('#atur'));Ingat.tampil();
 }
 async function simpanAtur(b){
   b.disabled=true;
@@ -761,6 +792,7 @@ document.addEventListener('click',e=>{
   else if('ulang'in d)panggil('ulang').then(r=>{pakai(r);$('#atur').close();gambar()});
   else if(d.ubah){const t=S.tx.find(x=>x.id===d.ubah);if(t)(t.jenis==='hutang'?formHutang:bukaForm)(t)}
   else if(d.rapor){S.bulan=d.rapor;S.tab='rapor';if(d.rapor<kini()&&ambilSimpan('rapor','')<d.rapor)simpan('rapor',d.rapor);gambar();scrollTo(0,0);if(d.rapor<kini())Bunyi.main('naik')}
+  else if('ingat'in d)Ingat.ganti(b,!!d.ingat);
   else if('hutang'in d)formHutang();
   else if(d.baruRencana)formRencana(d.baruRencana);
   else if(d.rencana){const t=S.rencana.find(x=>x.id===d.rencana);if(t)formRencana(t.jenis,t)}

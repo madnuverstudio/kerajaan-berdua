@@ -69,7 +69,7 @@ function api(aksi, data) {
     if (aksi === 'muat' || aksi === 'siapkan') return ok_(muat_(k));
     const kerja = (/^htg-/.test(data.id || '') ? { tambah: tambahHutang_, ubah: ubahHutang_, hapus: hapusHutang_ }
       : /^rcn-/.test(data.id || '') ? { tambah: tambahRencana_, ubah: ubahRencana_, hapus: hapusRencana_ }
-      : { tambah: tambah_, ubah: ubah_, hapus: hapus_, atur: atur_ })[aksi];
+      : { tambah: tambah_, ubah: ubah_, hapus: hapus_, atur: atur_, notif: notif_ })[aksi];
     if (!kerja) throw new Error('Permintaan tidak dikenal.');
     return ok_(kerja(k, data));
   } catch (e) {
@@ -207,6 +207,22 @@ function atur_(k, d) {
     }
     simpanApp_(k.id, p);
     return muat_({ id: k.id, isi: baca_(k.id), peran: k.peran, email: k.email });
+  });
+}
+
+/** Menyimpan atau menghapus alamat notifikasi satu HP. Tab _notif dibuat oleh script pengingat. */
+function notif_(k, d) {
+  const alamat = String(d.alamat || ''), nyala = d.nyala === true;
+  if (!k.isi.app.notif) throw new Error('Pengingat belum dipasang.');
+  if (!/^https:\/\/[^\s]{10,900}$/.test(alamat)) throw new Error('Alamat notifikasi tidak sah.');
+  return kunci_(LockService.getScriptLock(), function () {
+    const v = Sheets.Spreadsheets.Values.batchGet(k.id, { ranges: ['_notif!A2:C'] }).valueRanges[0].values || [];
+    let y = v.findIndex(function (r) { return r[1] === alamat; });
+    if (y < 0 && !nyala) return {};
+    if (y < 0) y = v.findIndex(function (r) { return !r[1]; });
+    if (y < 0) y = v.length;
+    tulis_(k.id, '_notif!A' + (y + 2) + ':C' + (y + 2), [nyala ? [sebutan_(k.peran), alamat, new Date(Date.now() + WIB).toISOString().slice(0, 16)] : ['', '', '']]);
+    return {};
   });
 }
 
@@ -565,7 +581,7 @@ function muat_(k) {
   const pemilik = p.pemilik === k.email, dia = lawan_(k.peran), tautan = properti_('TAUTAN');
   function orang(r) { return { email: p[r].email, nama: p[r].nama }; }
   return {
-    status: 'siap', email: k.email, peran: k.peran, target: target, tx: tx, rencana: rencana, pemilik: pemilik,
+    status: 'siap', email: k.email, peran: k.peran, target: target, tx: tx, rencana: rencana, notif: p.notif || '', pemilik: pemilik,
     url: 'https://docs.google.com/spreadsheets/d/' + k.id + '/edit',
     pemain: { suami: orang('suami'), istri: orang('istri') },
     undangan: pemilik && p[dia].email && !p[dia].masuk && tautan ? tautan + '?gabung=' + k.id : ''
