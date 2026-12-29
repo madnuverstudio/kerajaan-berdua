@@ -212,8 +212,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=d4557bae"></script>
-<script>window.VERSI="d4557bae";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=d4557bae`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=ab6af92d"></script>
+<script>window.VERSI="ab6af92d";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=ab6af92d`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -704,16 +704,17 @@ const Semangat={
     isi(o,`Semangat, ${aku}! Hari ini milik kamu.`,'Pelan tidak apa-apa, yang penting tidak berhenti.','Pemenang bukan yang tidak pernah jatuh, tapi yang bangun lagi.','Tahu ke mana uang pergi itu jurus paling kuat.','Hemat bukan pelit. Hemat itu strategi!','Jurus rahasia: tunggu satu hari sebelum beli yang tidak perlu.','Kekuatan sejati datang dari kebiasaan kecil.','Setiap kerajaan besar pernah jadi tenda kecil.','Jangan bandingkan dengan kerajaan orang lain. Fokus ke petamu!','Capek boleh, menyerah jangan!','Keuangan rapi, hati tenang.','Hari berat juga bagian dari petualangan.',`${LEVEL[l][0]} ini hasil kerja keras ${kita}. Banggalah!`);
     if(dia)isi(S.peran==='suami'?'istri':'suami',`Hebat, ${aku}! Kerajaan ini makin kuat.`,'Berdua kita lebih kuat. Catat bareng, yuk!','Tim terbaik di kerajaan ini: kita berdua!',`${aku}, jangan lupa istirahat juga, ya!`,'Satu tim, satu peti harta, satu mimpi!');
     return L},
-  /* Yang sudah tampil diingat di HP; setelah semua kebagian, putaran baru dimulai. */
-  pilih(){const L=Semangat.daftar(),kunci=x=>x[1].replace(/[\d.,]+/g,'#');let lama=ambilSimpan('semangat',[]),B=L.filter(x=>!lama.includes(kunci(x)));if(!B.length){lama=lama.slice(-1);B=L.filter(x=>!lama.includes(kunci(x)))}
+  /* Yang sudah tampil diingat di HP; setelah semua kalimat untuk si pembicara kebagian, putaran baru dimulai. */
+  pilih(r){const L=Semangat.daftar().filter(x=>!(x[0]in S.pemain)||x[0]===r),kunci=x=>x[1].replace(/[\d.,]+/g,'#');let lama=ambilSimpan('semangat',[]),B=L.filter(x=>!lama.includes(kunci(x)));if(!B.length){const K=L.map(kunci),akhir=lama[lama.length-1];lama=lama.filter(x=>!K.includes(x)||x===akhir);B=L.filter(x=>!lama.includes(kunci(x)))}
     /* Kelompok gambar dipilih dulu, supaya monster, level, dan lainnya muncul bergantian. */
-    const G=[...new Set(B.map(x=>x[0]))],g=G[Math.floor(Math.random()*G.length)],P=B.filter(x=>x[0]===g),x=P[Math.floor(Math.random()*P.length)];simpan('semangat',[...lama,kunci(x)]);return x},
+    const G=[...new Set(B.map(x=>x[0]))],g=G[Math.floor(Math.random()*G.length)],P=B.filter(x=>x[0]===g),x=P[Math.floor(Math.random()*P.length)];simpan('semangat',[...lama,kunci(x)]);return x[1]},
   /* Balonnya ada di gambar rumah, jadi hanya bicara saat gambar itu benar-benar terlihat. */
   sibuk(){const d=$('.dunia'),k=d&&d.getBoundingClientRect();return document.hidden||S.tab!=='rumah'||!k||k.bottom<120||k.bottom>innerHeight||!!document.querySelector('dialog[open]')},
   tampil(){
     if(Semangat.sibuk())return Semangat.atur(3,10);
-    const[g,k]=Semangat.pilih(),O=orang();
-    Semangat.kini={k,r:O.includes(g)?g:O[Math.floor(Math.random()*O.length)]};Semangat.lukis(true);
+    /* Pembicaranya acak, tetapi orang yang sama paling banyak dua kali berturut-turut, juga setelah aplikasi dibuka lagi. */
+    const D=ambilSimpan('bicara',[]).slice(-2),O=orang().filter(x=>S.solo||!(D[1]===x&&D[0]===x)),r=O[Math.floor(Math.random()*O.length)];simpan('bicara',[...D,r].slice(-2));
+    Semangat.kini={k:Semangat.pilih(r),r};Semangat.lukis(true);
     clearTimeout(Semangat.tutup);Semangat.tutup=setTimeout(Semangat.pergi,7000);Semangat.atur(30,90)},
   /* Dipanggil lagi tiap layar digambar ulang, supaya balon tidak hilang di tengah kalimat. */
   lukis(baru){
