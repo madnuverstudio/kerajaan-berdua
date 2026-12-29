@@ -12,6 +12,10 @@
 html,body{height:100%}
 /* Hanya boleh digeser, tidak bisa diperbesar dengan cubitan atau ketuk dua kali. */
 *{touch-action:pan-x pan-y}
+/* Tekan lama tidak memilih teks dan tidak membuka menu gambar atau tautan. Kolom isian tetap bisa diseleksi, disalin, dan ditempel. */
+*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,a{-webkit-user-drag:none}
+input{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
 body{margin:0;background:var(--langit);color:var(--tinta);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.besar,nav button,.btn{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
 h2{font-size:21px;margin:0 0 10px}
@@ -186,8 +190,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=fc3b1918"></script>
-<script>window.VERSI="fc3b1918";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=fc3b1918`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=8f586d8e"></script>
+<script>window.VERSI="8f586d8e";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=8f586d8e`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -587,6 +591,7 @@ document.addEventListener('click',e=>{
 for(const[j,f]of[['pointerover',b=>b.dataset.bulan],['pointerout',()=>S.bulan],['focusin',b=>b.dataset.bulan]])document.addEventListener(j,e=>{const b=e.target.closest&&e.target.closest('.plot button');if(b)bacaan(f(b))});
 let lebar=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lebar){lebar=innerWidth;gambarGrafik()}});
 /* iPhone bisa mengabaikan aturan zoom di meta viewport, jadi cubitan dua jari juga dihentikan di sini. */
+for(const j of['contextmenu','dragstart'])document.addEventListener(j,e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});
 for(const j of['gesturestart','gesturechange'])document.addEventListener(j,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
