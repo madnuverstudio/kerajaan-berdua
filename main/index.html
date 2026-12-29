@@ -51,10 +51,6 @@ img{max-width:100%;display:block}
 .orang.s{left:-1%}.orang.i{right:-1%}
 .orang .awan{position:absolute;bottom:0;left:0;width:100%}
 .orang .badan{position:absolute;bottom:17%;left:50%;height:86%;transform:translateX(-50%)}
-/* Aura memakai bentuk karakternya sendiri sebagai cetakan, jadi selalu pas dengan bajunya. */
-.aura{position:absolute;inset:0;pointer-events:none;filter:blur(5px)}
-.aura i{position:absolute;inset:0;background:linear-gradient(0deg,var(--aura) 25%,#fff);-webkit-mask:var(--bentuk) center/100% 100% no-repeat;mask:var(--bentuk) center/100% 100% no-repeat;transform-origin:50% 88%;transform:scale(1.3,1.07);opacity:.6}
-.aura i+i{opacity:0}
 .badan img{position:absolute;max-width:none}.badan .tubuh{width:100%;height:100%;left:0;top:0}
 #app{overflow-x:clip}
 .orang b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:var(--kayu);color:#fff;font-size:14px;line-height:1;padding:5px 10px;border-radius:10px;max-width:112%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -65,10 +61,7 @@ img{max-width:100%;display:block}
 @keyframes lompatganggu{0%,18%{transform:none}28%{transform:scale(1.1,.86)}44%{transform:translateY(-26%) scale(.95,1.06) rotate(-5deg);animation-timing-function:ease-in}56%{transform:scale(1.18,.78)}66%{transform:scale(.97,1.04)}74%,100%{transform:none}}
 @keyframes goyang{0%,55%{transform:none}58%{transform:translate(-5px,4px) rotate(-1.8deg)}63%{transform:translate(5px,0) rotate(1.6deg)}68%{transform:translate(-4px,2px) rotate(-1.2deg)}74%{transform:translate(3px,0) rotate(.8deg)}80%{transform:translate(-1px,0) rotate(-.4deg)}86%,100%{transform:none}}
 @keyframes debu{0%,54%{opacity:0;transform:scale(.3)}60%{opacity:.95;transform:scale(.8)}82%,100%{opacity:0;transform:translateY(-10px) scale(1.25)}}
-.aura i{animation:auradenyut 1.8s ease-in-out infinite alternate}.aura i+i{animation:auranaik 2.4s ease-out infinite}.aura i+i+i{animation-delay:-1.2s}
-@keyframes auradenyut{from{opacity:.45;transform:scale(1.22,1.05)}to{opacity:.75;transform:scale(1.36,1.09)}}
-@keyframes auranaik{0%{opacity:0;transform:scale(1.2,1.02)}30%{opacity:.6}100%{opacity:0;transform:translateY(-7%) scale(1.3,1.2)}}
-.semangat{animation:muncul .45s cubic-bezier(.2,1.5,.4,1)}@keyframes muncul{from{opacity:0;transform:translate(-50%,30px) scale(.85)}}
+.balon.baru{animation:muncul .4s cubic-bezier(.2,1.6,.4,1)}@keyframes muncul{from{opacity:0;transform:translateX(-50%) scale(.4)}}
 .jatuh{animation:jatuh linear forwards}@keyframes jatuh{to{transform:translateY(115vh) rotate(500deg)}}
 .lompat{animation:lompat .7s cubic-bezier(.2,1.6,.4,1)}@keyframes lompat{from{transform:scale(.5)}}
 }
@@ -162,11 +155,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .gembok{position:absolute;right:4px;top:4px;width:40px!important;height:40px!important;filter:none!important}
 .kabar{position:fixed;z-index:20;left:50%;bottom:calc(108px + var(--bawah));transform:translateX(-50%);width:min(100vw - 32px,440px);background:var(--tinta);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
 .kabar button{background:none;border:0;color:var(--emas);font-weight:800;min-height:32px;flex:none}
-/* Kalimat penyemangat: gelembung bicara karakter, muncul sendiri. */
-.semangat{position:fixed;z-index:15;left:50%;bottom:calc(112px + var(--bawah));transform:translateX(-50%);width:min(100vw - 28px,430px);display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:left;background:var(--kertas);color:var(--tinta);border:3px solid var(--kayu);border-radius:18px;box-shadow:0 5px 0 var(--kayu);padding:10px 14px}
-.semangat .wajah{width:52px;height:52px;border-radius:50%;border:3px solid var(--kayu);background:#8fd6e3;overflow:hidden;position:relative}
-.semangat .wajah img{position:absolute;width:100%;height:100%;object-fit:contain}.semangat .wajah img.org{width:96%;height:auto;left:2%;top:3px}
-.semangat b{display:block;font-size:13px;color:var(--kayu)}.semangat span{display:block;font-size:15px;font-weight:700;line-height:1.35}
+/* Kalimat penyemangat: balon obrolan kecil di antara kedua karakter, ekornya menunjuk ke yang bicara. */
+.dunia>.balon{z-index:3;left:50%;top:60%;width:39%;transform:translateX(-50%);border:2.5px solid var(--kayu);border-radius:16px;background:#fff;color:var(--tinta);padding:6px 8px 7px;font-size:13px;font-weight:800;line-height:1.22;text-align:center;text-wrap:balance;overflow-wrap:break-word}
+.dunia:has(.ganggu)>.balon{top:72.5%}@media(max-width:359px){.dunia>.balon{font-size:10.5px}}
+.balon::before,.balon::after{content:"";position:absolute;top:10px;border:solid transparent}
+.balon::before{border-width:7px 13px 7px 0;border-right-color:var(--kayu);left:-13px}.balon::after{border-width:4.5px 9px 4.5px 0;border-right-color:#fff;left:-8px;top:12.5px}
+.balon.i::before{border-width:7px 0 7px 13px;border-left-color:var(--kayu);left:auto;right:-13px}.balon.i::after{border-width:4.5px 0 4.5px 9px;border-left-color:#fff;left:auto;right:-8px}
 /* rapor */
 .tigabintang{display:flex;justify-content:center;gap:10px;margin:24px 0 12px}.tigabintang img{width:76px;height:76px;object-fit:contain}.tigabintang img:nth-child(2){transform:translateY(-8px) scale(1.15)}.tigabintang .padam{filter:grayscale(1);opacity:.35}
 .atas+#sinkron+.panel{margin:14px 0 4px}
@@ -218,9 +212,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<button id="semangat" class="semangat" aria-live="polite" hidden></button>
-<script src="masuk.js?v=1f72b522"></script>
-<script>window.VERSI="1f72b522";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=1f72b522`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=d4557bae"></script>
+<script>window.VERSI="d4557bae";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=d4557bae`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -362,11 +355,10 @@ const rekor=(r=S.peran)=>{const h=tgl(new Date()),D=[...hariCatat(r)].filter(d=>
 const pakaian=r=>{const m=rekor(r),L=AKS.filter(a=>m>=a[2]),x=S.rencana.find(t=>t.id==='rcn-aks-'+r);return x?L.find(a=>a[0]===x.kategori):L[L.length-1]};
 /* Lebar, tinggi, tengah wajah, dan tinggi mata tiap gambar karakter. */
 const TUBUH={suami:[[179,405,.495,.286],[179,406,.497,.283],[247,413,.49,.286],[161,399,.49,.279],[177,402,.497,.281],[180,405,.497,.281],[208,416,.452,.3],[238,427,.538,.317]],istri:[[182,408,.503,.293],[167,406,.48,.288],[153,414,.49,.3],[155,414,.49,.3],[163,403,.465,.29],[157,404,.49,.29],[221,415,.496,.3],[240,420,.533,.305]]};
-const AURA=['#ffffff','#fff0a0','#9dffa8','#6ff5ff','#c9a0ff','#ff9be0','#ffb347','#ffdc1f'];
 function badan(r,l,a=pakaian(r)){
   const[w,h,cx,mata]=TUBUH[r][l],f=h/w,t=a&&(a[0]==='kacamata'?mata-.08:a[0]==='kalung'?mata+.12:a[4]),x=a&&cx+(a[5]||0)*f*(r==='suami'?1:-1);
   const p=a?`<img src="${A['aks_'+a[0]]}" alt="${a[1]}" style="width:${(a[3]*f*100).toFixed(1)}%;height:auto;left:${((x-a[3]*f/2)*100).toFixed(1)}%;top:${(t*100).toFixed(1)}%">`:'';
-  return`<span class="badan" style="aspect-ratio:${w}/${h}"><span class="aura" style="--aura:${AURA[l]};--bentuk:url('${A[r+(l+1)]}')" aria-hidden="true"><i></i><i></i><i></i></span>${a&&a[6]?p:''}${img(r+(l+1),'tubuh',alt(r,l))}${a&&!a[6]?p:''}</span>`}
+  return`<span class="badan" style="aspect-ratio:${w}/${h}">${a&&a[6]?p:''}${img(r+(l+1),'tubuh',alt(r,l))}${a&&!a[6]?p:''}</span>`}
 function runtun(r=S.peran){const h=hariCatat(r);let d=new Date(),n=0;if(!h.has(tgl(d)))d=geser(d,-1);while(h.has(tgl(d))){n++;d=geser(d,-1)}return n}
 
 /* ---------- Grafik per bulan ---------- */
@@ -534,7 +526,7 @@ function gambar(){
   $('#app').innerHTML=LAYAR[S.tab]();
   const n=$('#nav');n.hidden=false;
   n.innerHTML=[['rumah','rumah4','Rumah'],['catatan','lain','Catatan'],['','koin','Catat'],['laporan','grafik','Laporan'],['level','mahkota','Level']].map(x=>x[0]?`<button data-tab="${x[0]}" ${S.tab===x[0]?'aria-current="page"':''}>${img(x[1])}${x[2]}</button>`:`<button class="catat" data-catat>${img(x[1])}${x[2]}</button>`).join('');
-  sinkron();gambarGrafik();
+  sinkron();gambarGrafik();Semangat.lukis();
 }
 function sinkron(){const e=$('#sinkron');if(!e)return;e.innerHTML=NYATA&&antre.length?`<button class="sinkron" data-kirim style="border:0">${img('putar')}${mengirim?'Menyimpan ke spreadsheet':antre.length+' catatan menunggu, ketuk untuk kirim ulang'}</button>`:''}
 
@@ -691,7 +683,7 @@ let jamKabar;
 /* ---------- Kalimat penyemangat ----------
    Muncul sendiri di waktu acak selama aplikasi dibuka. Isinya mengikuti keadaan, dan satu kalimat tidak diulang sebelum yang lain kebagian. */
 const Semangat={
-  jam:0,tutup:0,
+  jam:0,tutup:0,kini:null,
   daftar(){
     const n=tabungan(),l=levelDari(n),h=hutang(),H=h.filter(t=>t.sisa),L=[],aku=S.pemain[S.peran].nama,dia=S.solo?'':S.pemain[S.peran==='suami'?'istri':'suami'].nama,kita=S.solo?'kamu':'kalian',o=S.peran,isi=(g,...k)=>k.forEach(x=>L.push([g,x]));
     if(H.length){
@@ -701,7 +693,7 @@ const Semangat={
     }else isi('perisai','Tidak ada monster hutang. Kerajaan aman!','Bebas hutang itu kekuatan super. Jaga terus!','Tidur nyenyak malam ini, tidak ada monster di depan rumah.');
     if(l<S.target.length-1){
       const T=LEVEL[l+1][0],k=S.target[l+1]-n;
-      isi('mahkota',`${T} sudah menunggu. Ayo naik level!`,`Tinggal ${rp(k)} lagi menuju ${T}!`,'Level berikutnya, baju baru. Penasaran seperti apa?','Sedikit demi sedikit, lama-lama jadi istana.',`Kalau isi peti ${rp(Math.max(1000,Math.ceil(k/30/1000)*1000))} tiap hari, sebulan lagi naik level!`,'Dari tenda sampai istana, semua dimulai dari satu koin.','Naik level bukan soal cepat, tapi soal terus jalan.','Auramu akan berubah warna di level berikutnya!');
+      isi('mahkota',`${T} sudah menunggu. Ayo naik level!`,`Tinggal ${rp(k)} lagi menuju ${T}!`,'Level berikutnya, baju baru. Penasaran seperti apa?','Sedikit demi sedikit, lama-lama jadi istana.',`Kalau isi peti ${rp(Math.max(1000,Math.ceil(k/30/1000)*1000))} tiap hari, sebulan lagi naik level!`,'Dari tenda sampai istana, semua dimulai dari satu koin.','Naik level bukan soal cepat, tapi soal terus jalan.');
     }else isi('mahkota','Level tertinggi! Sekarang tugasnya menjaga istana.','Penguasa sejati tetap mencatat walau sudah kaya.');
     isi('peti','Peti harta suka suara koin. Isi sedikit hari ini?','Nabung dulu, jajan kemudian.','Menabung seribu hari ini lebih baik dari sejuta yang cuma rencana.','Simpan di awal bulan, bukan menunggu sisa di akhir bulan.','Uang kecil yang dijaga bisa jadi pasukan besar.','Diri kamu di masa depan mengucapkan terima kasih!');
     if(hariCatat(o).has(tgl(new Date())))isi(o,'Sudah mencatat hari ini. Keren!','Catatan hari ini aman. Pertahankan rekornya!');
@@ -709,25 +701,29 @@ const Semangat={
     const a=AKS.find(x=>rekor()<x[2]);if(a)isi('aks_'+a[0],`${a[1]} menunggu di hari ke-${a[2]}. Jangan putus, ya!`,`Hadiah berikutnya: ${a[1]}. Tinggal ${a[2]-runtun()} hari lagi!`);
     batas().forEach(t=>t.sisa>0?isi('perisai',`Energi ${t.nama} masih ${rp(t.sisa)}. Pakai dengan bijak!`):t.sisa<0&&isi('perisai',`Batas ${t.nama} sudah lewat. Tidak apa-apa, bulan depan kita balas!`));
     target().filter(t=>t.isi<t.jumlah).forEach(t=>isi(t.kategori||'peti',`${t.nama} makin dekat. Kurang ${rp(t.jumlah-t.isi)} lagi!`,`Ingat ${t.nama}! Itu alasan kita hemat hari ini.`));
-    isi(o,`Semangat, ${aku}! Hari ini milik kamu.`,'Pelan tidak apa-apa, yang penting tidak berhenti.','Pemenang bukan yang tidak pernah jatuh, tapi yang bangun lagi.','Tahu ke mana uang pergi itu jurus paling kuat.','Hemat bukan pelit. Hemat itu strategi!','Aura kamu hari ini terasa kuat sekali!','Jurus rahasia: tunggu satu hari sebelum beli yang tidak perlu.','Kekuatan sejati datang dari kebiasaan kecil.','Setiap kerajaan besar pernah jadi tenda kecil.','Jangan bandingkan dengan kerajaan orang lain. Fokus ke petamu!','Capek boleh, menyerah jangan!','Keuangan rapi, hati tenang.','Hari berat juga bagian dari petualangan.',`${LEVEL[l][0]} ini hasil kerja keras ${kita}. Banggalah!`);
+    isi(o,`Semangat, ${aku}! Hari ini milik kamu.`,'Pelan tidak apa-apa, yang penting tidak berhenti.','Pemenang bukan yang tidak pernah jatuh, tapi yang bangun lagi.','Tahu ke mana uang pergi itu jurus paling kuat.','Hemat bukan pelit. Hemat itu strategi!','Jurus rahasia: tunggu satu hari sebelum beli yang tidak perlu.','Kekuatan sejati datang dari kebiasaan kecil.','Setiap kerajaan besar pernah jadi tenda kecil.','Jangan bandingkan dengan kerajaan orang lain. Fokus ke petamu!','Capek boleh, menyerah jangan!','Keuangan rapi, hati tenang.','Hari berat juga bagian dari petualangan.',`${LEVEL[l][0]} ini hasil kerja keras ${kita}. Banggalah!`);
     if(dia)isi(S.peran==='suami'?'istri':'suami',`Hebat, ${aku}! Kerajaan ini makin kuat.`,'Berdua kita lebih kuat. Catat bareng, yuk!','Tim terbaik di kerajaan ini: kita berdua!',`${aku}, jangan lupa istirahat juga, ya!`,'Satu tim, satu peti harta, satu mimpi!');
     return L},
   /* Yang sudah tampil diingat di HP; setelah semua kebagian, putaran baru dimulai. */
   pilih(){const L=Semangat.daftar(),kunci=x=>x[1].replace(/[\d.,]+/g,'#');let lama=ambilSimpan('semangat',[]),B=L.filter(x=>!lama.includes(kunci(x)));if(!B.length){lama=lama.slice(-1);B=L.filter(x=>!lama.includes(kunci(x)))}
     /* Kelompok gambar dipilih dulu, supaya monster, level, dan lainnya muncul bergantian. */
     const G=[...new Set(B.map(x=>x[0]))],g=G[Math.floor(Math.random()*G.length)],P=B.filter(x=>x[0]===g),x=P[Math.floor(Math.random()*P.length)];simpan('semangat',[...lama,kunci(x)]);return x},
-  sibuk:()=>document.hidden||$('#nav').hidden||!$('#kabar').hidden||!!document.querySelector('dialog[open]')||document.activeElement.matches('input,select,textarea'),
+  /* Balonnya ada di gambar rumah, jadi hanya bicara saat gambar itu benar-benar terlihat. */
+  sibuk(){const d=$('.dunia'),k=d&&d.getBoundingClientRect();return document.hidden||S.tab!=='rumah'||!k||k.bottom<120||k.bottom>innerHeight||!!document.querySelector('dialog[open]')},
   tampil(){
-    if(Semangat.sibuk())return Semangat.atur(8,20);
-    const[g,k]=Semangat.pilih(),e=$('#semangat'),org=g in S.pemain,l=levelDari(tabungan());
-    e.innerHTML=`<span class="wajah">${img(org?g+(l+1):g,org?'org':'')}</span><span><b></b><span></span></span>`;e.querySelector('b').textContent=org?S.pemain[g].nama:g.startsWith('monster')?'Lawan monster!':g==='mahkota'?'Naik level!':'Semangat!';e.lastChild.lastChild.textContent=k;e.hidden=false;
-    clearTimeout(Semangat.tutup);Semangat.tutup=setTimeout(Semangat.pergi,7000);Semangat.atur(45,150)},
-  pergi(){$('#semangat').hidden=true;clearTimeout(Semangat.tutup)},
+    if(Semangat.sibuk())return Semangat.atur(3,10);
+    const[g,k]=Semangat.pilih(),O=orang();
+    Semangat.kini={k,r:O.includes(g)?g:O[Math.floor(Math.random()*O.length)]};Semangat.lukis(true);
+    clearTimeout(Semangat.tutup);Semangat.tutup=setTimeout(Semangat.pergi,7000);Semangat.atur(30,90)},
+  /* Dipanggil lagi tiap layar digambar ulang, supaya balon tidak hilang di tengah kalimat. */
+  lukis(baru){
+    document.querySelectorAll('.balon').forEach(e=>e.remove());const n=Semangat.kini,d=$('.dunia');if(!n||!d||S.tab!=='rumah')return;
+    const e=document.createElement('button');e.className='balon '+(n.r==='istri'&&!S.solo?'i':'s')+(baru?' baru':'');e.setAttribute('role','status');e.textContent=n.k;e.onclick=x=>{x.stopPropagation();Semangat.pergi()};d.append(e)},
+  pergi(){clearTimeout(Semangat.tutup);Semangat.kini=null;Semangat.lukis()},
   atur(a,b){clearTimeout(Semangat.jam);Semangat.jam=setTimeout(Semangat.tampil,(a+Math.random()*(b-a))*1000)}
 };
-$('#semangat').onclick=e=>{e.stopPropagation();Semangat.pergi()};
-Semangat.atur(12,45);
-function kabar(s,tombol,f){Semangat.pergi();const k=$('#kabar');k.textContent='';const p=document.createElement('span');p.textContent=s;k.append(p);if(tombol){const b=document.createElement('button');b.textContent=tombol;b.onclick=()=>{k.hidden=true;f()};k.append(b)}k.hidden=false;clearTimeout(jamKabar);jamKabar=setTimeout(()=>k.hidden=true,5000)}
+Semangat.atur(6,20);
+function kabar(s,tombol,f){const k=$('#kabar');k.textContent='';const p=document.createElement('span');p.textContent=s;k.append(p);if(tombol){const b=document.createElement('button');b.textContent=tombol;b.onclick=()=>{k.hidden=true;f()};k.append(b)}k.hidden=false;clearTimeout(jamKabar);jamKabar=setTimeout(()=>k.hidden=true,5000)}
 const pesta=l=>rayakan(`Naik ke level ${l+1}!`,`${LEVEL[l][0]} · ${gelar(l)}`,dunia(l));
 const antrePesta=[];
 function rayakan(judul,teks,isi){
