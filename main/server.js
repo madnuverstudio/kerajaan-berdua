@@ -218,7 +218,7 @@ function baca_(id) {
     try { return bacaTab_(id); } catch (e) {
       const m = /Unable to parse range: '?(Hutang|Rencana)/i.exec(String(e && e.message || e));
       if (!m || !sisa) throw e;
-      try { (/hutang/i.test(m[1]) ? siapkanHutang_ : siapkanRencana_)(id); } catch (x) { if (!/already exists/i.test(String(x && x.message || x))) throw x; }
+      try { (/hutang/i.test(m[1]) ? siapkanHutang_ : siapkanRencana_)(id); } catch (x) { /* Mungkin pasangan baru saja membuatnya. Kalau tidak, pembacaan berikutnya gagal lagi. */ if (/SESI_HABIS|SAMBUNGAN/.test(String(x && x.message || x))) throw x; }
     }
   }
 }
@@ -405,7 +405,9 @@ function cariBaris_(baris, id) {
 
 function tambah_(k, d) {
   const b = baris_(d, labelSiapa_(k.isi.app, k.peran));
-  return kunci_(LockService.getUserLock(), function () {
+  /* Pembayaran tagihan memakai ID yang sama di kedua HP, jadi harus bergantian. Catatan lain selalu punya ID sendiri. */
+  const bersama = /^(tgb|byr)-/.test(d.id);
+  return kunci_(bersama ? LockService.getScriptLock() : LockService.getUserLock(), function () {
     if (!cariBaris_(baca_(k.id).baris, d.id)) {
       Sheets.Spreadsheets.Values.append({ values: [b] }, k.id, 'Catatan!A1:H1', { valueInputOption: 'RAW', insertDataOption: 'OVERWRITE' });
     }
@@ -516,7 +518,7 @@ function hapusBaris_(id, tab, y) {
 }
 
 function muat_(k) {
-  const p = k.isi.app, balik = {}, tx = [], idBaru = [];
+  const p = k.isi.app, balik = {}, tx = [], idBaru = [], rumusBaru = [];
   Object.keys(JENIS).forEach(function (j) { balik[JENIS[j].toLowerCase()] = j; });
   k.isi.baris.forEach(function (r, i) {
     const jenis = balik[String(r[2] || '').trim().toLowerCase()], jumlah = Number(r[4]);
@@ -535,7 +537,7 @@ function muat_(k) {
     if (!/^htg-/.test(r[7] || '')) {
       r[7] = 'htg-' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
       idBaru.push({ range: 'Hutang!H' + y, values: [[r[7]]] });
-      rumus_(k.id, 'Hutang!G' + y, [[rumusSisa_(y)]]);
+      rumusBaru.push(y);
     }
     tx.push({
       id: r[7], tanggal: tanggal_(r[0]),
@@ -552,7 +554,12 @@ function muat_(k) {
     rencana.push({ id: r[7], jenis: jenis, nama: String(r[1]), kategori: String(r[2] || ''), jumlah: jumlah,
       tanggal: typeof r[4] === 'number' ? tanggal_(r[4]) : '', hari: hari, ket: String(r[6] || '') });
   });
-  if (idBaru.length) Sheets.Spreadsheets.Values.batchUpdate({ valueInputOption: 'RAW', data: idBaru }, k.id);
+  if (idBaru.length) {
+    /* ID ditulis menurut nomor baris, jadi dibaca ulang dulu setelah mendapat giliran. */
+    if (!k.giliran) return kunci_(LockService.getScriptLock(), function () { return muat_({ id: k.id, isi: baca_(k.id), peran: k.peran, email: k.email, giliran: true }); });
+    Sheets.Spreadsheets.Values.batchUpdate({ valueInputOption: 'RAW', data: idBaru }, k.id);
+    rumusBaru.forEach(function (y) { rumus_(k.id, 'Hutang!G' + y, [[rumusSisa_(y)]]); });
+  }
   const t = k.isi.target.map(function (r) { return Number(r[0]); });
   const target = t.length === 8 && t[0] === 0 && t.every(function (x, i) { return !i || x > t[i - 1]; }) ? t : TARGET_AWAL;
   const pemilik = p.pemilik === k.email, dia = lawan_(k.peran), tautan = properti_('TAUTAN');

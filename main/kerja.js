@@ -1,13 +1,18 @@
 /* Pekerja latar: menjalankan server Kode.gs yang sama langsung di HP.
    Layanan Google Apps Script ditiru dengan panggilan ke Google Sheets dan Google Drive memakai token pengguna. */
 let SESI = {};
+/* Giliran menulis: dalam = berapa lapis kunci, id = lembar kunci yang sedang dipegang, bekas = lembar yang gagal dihapus. */
+const GILIRAN = { dalam: 0, id: 0, sejak: 0, lepas: false, bekas: new Set() };
 function minta_(cara, url, opsi, isi) {
   const q = [];
   Object.keys(opsi || {}).forEach(k => [].concat(opsi[k]).forEach(v => q.push(k + '=' + encodeURIComponent(v))));
+  /* Giliran yang terlalu lama bisa sudah diambil HP lain, jadi jangan menulis lagi. */
+  if (GILIRAN.id && cara !== 'GET' && Date.now() - GILIRAN.sejak > 12000 && !GILIRAN.lepas) throw new Error('lock habis');
   for (let ke = 0; ; ke++) {
     const x = new XMLHttpRequest();
     x.open(cara, url + (q.length ? '?' + q.join('&') : ''), false);
     x.setRequestHeader('Authorization', 'Bearer ' + SESI.token);
+    if (GILIRAN.id) x.timeout = 8000;
     if (isi) x.setRequestHeader('Content-Type', 'application/json');
     try { x.send(isi ? JSON.stringify(isi) : null); } catch (e) { throw new Error('SAMBUNGAN'); }
     if (x.status >= 200 && x.status < 300) return x.responseText ? JSON.parse(x.responseText) : {};
@@ -25,6 +30,7 @@ const e_ = encodeURIComponent;
 const Sheets = { Spreadsheets: {
   create: (d, o) => minta_('POST', SH, o, d),
   batchUpdate: (d, id) => minta_('POST', SH + '/' + e_(id) + ':batchUpdate', {}, d),
+  lembar: id => minta_('GET', SH + '/' + e_(id), { fields: 'sheets.properties(sheetId,title)' }).sheets || [],
   Values: {
     batchGet: (id, o) => minta_('GET', SH + '/' + e_(id) + '/values:batchGet', o),
     batchUpdate: (d, id) => minta_('POST', SH + '/' + e_(id) + '/values:batchUpdate', {}, d),
@@ -42,7 +48,41 @@ const Session = { getEffectiveUser: () => ({ getEmail: () => {
   return SESI.email;
 } }) };
 const ScriptApp = { AuthMode: {}, AuthorizationStatus: { REQUIRED: 1 }, getAuthorizationInfo: () => ({ getAuthorizationStatus: () => 0 }), getOAuthToken: () => '' };
-const LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }), getUserLock: () => ({ waitLock() {}, releaseLock() {} }) };
+/* Mengubah dan menghapus memakai nomor baris, jadi suami dan istri harus bergantian walau memakai HP berbeda.
+   Kuncinya lembar tersembunyi "_kunci" di spreadsheet: Google menolak dua lembar bernama sama, jadi hanya satu HP yang berhasil membuatnya.
+   Kalau HP pemegangnya mati di tengah jalan, lembar yang sama terlihat terus dan dihapus setelah 20 detik. */
+function hapusKunci_(id) { Sheets.Spreadsheets.batchUpdate({ requests: [{ deleteSheet: { sheetId: id } }] }, SESI.buku); }
+function ambilGiliran_(batas) {
+  const mulai = Date.now(); let lama = 0, sejak = 0, aneh = 0;
+  for (;;) {
+    const id = 1e9 + Math.floor(Math.random() * 1e9), kirim = Date.now();
+    GILIRAN.bekas.add(id);
+    let galat; try {
+      Sheets.Spreadsheets.batchUpdate({ requests: [{ addSheet: { properties: { sheetId: id, title: '_kunci', hidden: true, gridProperties: { rowCount: 1, columnCount: 1 } } } }] }, SESI.buku);
+      GILIRAN.id = id; GILIRAN.sejak = kirim; return;
+    } catch (e) { if (/SESI_HABIS|SAMBUNGAN/.test(e.message)) throw e; galat = e; GILIRAN.bekas.delete(id); }
+    const k = Sheets.Spreadsheets.lembar(SESI.buku).map(s => s.properties).find(p => p.title === '_kunci');
+    if (k) {
+      if (k.sheetId !== lama) { lama = k.sheetId; sejak = Date.now(); }
+      if (GILIRAN.bekas.has(lama) || Date.now() - sejak > 20000) { try { hapusKunci_(lama); } catch (e) { if (/SESI_HABIS|SAMBUNGAN/.test(e.message)) throw e; } GILIRAN.bekas.delete(lama); continue; }
+    }
+    /* Pesan Google bisa berbahasa lain, jadi yang dipercaya adalah ada tidaknya lembar kunci, bukan bunyi pesannya. */
+    else if (!/already exists/i.test(galat.message) && ++aneh > 3) throw galat;
+    if (Date.now() - mulai > batas) throw new Error('lock timeout');
+    const t = Date.now() + 250 + Math.random() * 500; while (Date.now() < t);
+  }
+}
+const kunciBuku = {
+  waitLock() { if (!GILIRAN.dalam) ambilGiliran_(30000); GILIRAN.dalam++; },
+  releaseLock() {
+    if (--GILIRAN.dalam) return;
+    /* Kalau gagal dihapus, lembarnya diingat dan dibersihkan pada giliran berikutnya. */
+    GILIRAN.lepas = true;
+    try { hapusKunci_(GILIRAN.id); GILIRAN.bekas.delete(GILIRAN.id); } catch (e) { /* dibersihkan nanti */ }
+    GILIRAN.id = 0; GILIRAN.lepas = false;
+  }
+};
+const LockService = { getScriptLock: () => kunciBuku, getUserLock: () => ({ waitLock() {}, releaseLock() {} }) };
 const Utilities = { getUuid: () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
 /* HP baru belum tahu spreadsheet mana yang dipakai. Drive hanya menampilkan berkas yang dibuat atau dipilih lewat aplikasi ini. */
 function cariBuku_() {
@@ -66,7 +106,7 @@ const PropertiesService = {
     setProperty: (k, v) => { SESI.buku = v; postMessage({ ingat: 'buku', nilai: v }); }
   })
 };
-importScripts('server.js?v=3333e9ff');
+importScripts('server.js?v=f3e5e542');
 onmessage = e => {
   const { no, aksi, data, sesi } = e.data;
   SESI = sesi;
