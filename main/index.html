@@ -48,7 +48,7 @@ img{max-width:100%;display:block}
 .ganggu .si{left:63%;bottom:42%;width:31%;height:31%;border:0;background:none;padding:0;transform-origin:50% 100%;pointer-events:auto;filter:drop-shadow(0 3px 2px #0005)}
 .ganggu .si img{width:100%;height:100%;object-fit:contain;object-position:bottom}
 .ganggu .debu{bottom:39%;width:17%;opacity:0}.ganggu .debu.a{left:56%}.ganggu .debu.b{left:84%}
-.ganggu .plang{right:-14%;top:3%;text-align:center;background:var(--kertas);color:var(--redup);border:2.5px solid var(--kayu);border-radius:12px;box-shadow:0 3px 0 var(--kayu);padding:3px 10px 4px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
+.ganggu .plang{right:-14%;top:3%;text-align:center;background:var(--kertas);color:var(--redup);border:2.5px solid var(--kayu);border-radius:12px;box-shadow:0 3px 0 var(--kayu);padding:3px 10px 4px;font-size:12px;display:flex;align-items:center;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
 .ganggu .plang::after{content:"";position:absolute;left:38%;bottom:-11px;border:solid transparent;border-width:9px 7px 0;border-top-color:var(--kayu)}
 .ganggu .plang b{display:block;color:var(--merah);font:400 16px/1.1 "Lilita One",Nunito,sans-serif}
 .orang{bottom:0;width:32%;height:57%}
@@ -69,7 +69,10 @@ img{max-width:100%;display:block}
 .jatuh{animation:jatuh linear forwards}@keyframes jatuh{to{transform:translateY(115vh) rotate(500deg)}}
 .lompat{animation:lompat .7s cubic-bezier(.2,1.6,.4,1)}@keyframes lompat{from{transform:scale(.5)}}
 }
-.harta{width:100%;border:0;background:none;padding:0;text-align:left;display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center}
+.mata{border:0;background:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}.mata img{width:34px;height:34px;object-fit:contain}
+.plang .mata{margin:-6px -11px -6px -4px}.plang .mata img{width:25px;height:25px}.plang .ke{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:center}
+.harta .mata{grid-column:3;grid-row:1/3}
+.harta{display:grid;grid-template-columns:64px 1fr 44px;gap:4px 12px;align-items:center}
 .harta>img{grid-row:span 2;width:64px}
 .harta .besar{font-size:min(36px,8.6vw);overflow-wrap:anywhere}
 .bar{height:22px;border-radius:12px;background:#e3c795;overflow:hidden;margin:12px 0 6px}
@@ -241,8 +244,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=0b1eea0e"></script>
-<script>window.VERSI="0b1eea0e";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=0b1eea0e`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=bcd44ca2"></script>
+<script>window.VERSI="bcd44ca2";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "mata_buka", "mata_tutup", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=bcd44ca2`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -429,11 +432,12 @@ const panelGrafik=()=>{const D=deret();return`<section class="panel"><div class=
 const orang=()=>S.solo?[S.peran]:['suami','istri'];
 const gelar=l=>S.solo?SENDIRI[S.peran][l]:LEVEL[l][1];
 const alt=(r,l)=>(S.solo?'Karakter kamu':r==='suami'?'Suami':'Istri')+' level '+(l+1);
-/* Angka di halaman Rumah bisa disembunyikan dengan ketukan. Pilihannya diingat per HP, dan halaman lain tidak berubah. */
+/* Angka di halaman Rumah bisa disembunyikan dengan tombol mata. Pilihannya diingat per HP, dan halaman lain tidak berubah. */
 const BINTIK='Rp \u2022\u2022\u2022\u2022\u2022',tutup=k=>!!ambilSimpan('tutup',{})[k];
+const tombolMata=(k,n)=>`<button class="mata" data-tutup="${k}" aria-label="${tutup(k)?'Tampilkan':'Sembunyikan'} angka ${n}">${img(tutup(k)?'mata_tutup':'mata_buka')}</button>`;
 function gantiTutup(k){const t=ambilSimpan('tutup',{});t[k]=!t[k];simpan('tutup',t);if(Semangat.kini&&/Rp|%/.test(Semangat.kini.k))Semangat.pergi();gambar()}
 const pengganggu=()=>{const A=hutang().filter(t=>t.sisa);if(!A.length)return'';const n=rp(A.reduce((x,t)=>x+t.sisa,0));
-  return`<div class="ganggu">${img('awan','debu a')}${img('awan','debu b')}<button class="si" data-tab="hutang" aria-label="Monster hutang. Buka halaman hutang">${img('monster'+Math.max(...A.map(t=>tingkat(t.jumlah))))}</button><button class="plang" data-tutup="hutang" aria-label="${tutup('hutang')?'Total hutang disembunyikan. Ketuk untuk melihat':'Total hutang '+n+'. Ketuk untuk menyembunyikan'}">${tutup('hutang')?'Ketuk untuk lihat':'Total hutang'}<b>${tutup('hutang')?BINTIK:n}</b></button></div>`};
+  return`<div class="ganggu">${img('awan','debu a')}${img('awan','debu b')}<button class="si" data-tab="hutang" aria-label="Monster hutang. Buka halaman hutang">${img('monster'+Math.max(...A.map(t=>tingkat(t.jumlah))))}</button><div class="plang"><button class="ke" data-tab="hutang" aria-label="Total hutang ${tutup('hutang')?'disembunyikan':n}. Buka halaman hutang">Total hutang<b>${tutup('hutang')?BINTIK:n}</b></button>${tombolMata('hutang','total hutang')}</div></div>`};
 const dunia=(l,ganggu='')=>`<div class="dunia"><div class="pulau">${img('rumah'+(l+1),ganggu?'goyang':'',LEVEL[l][0])}${ganggu}</div>
 ${orang().map(r=>`<div class="orang ${S.solo?'s':r[0]}">${img('awan','awan')}${badan(r,l)}<b>${esc(S.pemain[r].nama)}</b></div>`).join('')}</div>`;
 /* Hutang bisa milik salah satu atau berdua. Catatan lain selalu milik yang mencatat. */
@@ -518,7 +522,7 @@ rumah(){
   [msk>0&&klr<msk,'bintang','Belanja di bawah pemasukan',msk?`Terpakai ${Math.round(klr/msk*100)}% dari pemasukan bulan ini`:'Catat pemasukan bulan ini dulu']];
   return`<header class="atas"><div class="papan"><h1>Level ${l+1}: ${LEVEL[l][0]}</h1><p>${gelar(l)}</p></div><button class="bulat" data-atur aria-label="Pengaturan">${img('gerigi')}</button></header>
   <div id="sinkron"></div>${raporBaru()?`<section class="panel"><div class="misi">${img('bintang')}<div><b>Babak ${bulanSaja(raporBaru())} tamat!</b><span class="kecil">Lihat hasil perjuangan ${S.solo?'kamu':'kalian'}</span></div><button class="btn" data-rapor="${raporBaru()}">Buka</button></div></section>`:''}${dunia(l,pengganggu())}
-  <section class="panel"><button class="harta" data-tutup="tabungan" aria-label="${tutup('tabungan')?'Tabungan disembunyikan. Ketuk untuk melihat':'Tabungan '+rp(n)+'. Ketuk untuk menyembunyikan'}">${img('peti')}<span class="kecil">${S.solo?"Tabungan kamu":"Tabungan berdua"}${tutup('tabungan')?', ketuk untuk lihat':''}</span><span class="besar">${tutup('tabungan')?BINTIK:rp(n)}</span></button>
+  <section class="panel"><div class="harta">${img('peti')}<span class="kecil">${S.solo?"Tabungan kamu":"Tabungan berdua"}</span>${tombolMata('tabungan','tabungan')}<span class="besar">${tutup('tabungan')?BINTIK:rp(n)}</span></div>
   <div class="bar" role="progressbar" aria-label="Menuju level berikutnya" ${tutup('tabungan')?'aria-valuetext="Disembunyikan"':`aria-valuenow="${Math.round(p)}"`} aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
   <p class="kecil">${akhir?`Level tertinggi tercapai. Istana ini milik ${S.solo?'kamu':'kalian'}!`:`Kurang <b>${tutup('tabungan')?BINTIK:rp(b-n)}</b> lagi ke ${LEVEL[l+1][0]}`}</p></section>
   <section class="panel"><h2>Misi${r>1?` · kamu ${r} hari beruntun`:''}</h2>${misi.map(m=>`<div class="misi ${m[0]?'':'belum'}">${img(m[1])}<div><b>${m[2]}</b><span class="kecil">${esc(m[3])}</span></div>${m[0]?`<img src="${A.centang}" alt="Selesai" style="width:32px;height:32px">`:''}</div>`).join('')}${hadiahBerikut()}</section>
@@ -554,8 +558,18 @@ function daftar(){
   let h='',s='';for(const t of L.slice(0,300)){if(t.tanggal!==h){h=t.tanggal;s+=`<p class="hari">${dari(h).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>`}s+=barisTx(t)}
   return s+(L.length>300?'<p class="kecil" style="margin-top:12px">Menampilkan 300 catatan terbaru. Selengkapnya ada di spreadsheet.</p>':'');
 }
+/* Halaman Rumah diperbarui di tempat: hanya bagian yang isinya berubah yang diganti, supaya animasinya tidak mulai dari awal. */
+function samakan(a,b){
+  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName)return a.replaceWith(b);
+  if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+  for(const x of[...a.attributes])if(!b.hasAttribute(x.name))a.removeAttribute(x.name);
+  for(const x of b.attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);
+  const A=[...a.childNodes],B=[...b.childNodes];B.forEach((y,i)=>A[i]?samakan(A[i],y):a.append(y));A.slice(B.length).forEach(x=>x.remove())}
+let layarKini='';
 function gambar(){
-  $('#app').innerHTML=LAYAR[S.tab]();
+  const wadah=$('#app'),isi=LAYAR[S.tab]();
+  if(S.tab==='rumah'&&layarKini==='rumah'&&wadah.querySelector('.dunia')){document.querySelectorAll('.balon').forEach(e=>e.remove());const b=wadah.cloneNode(false);b.innerHTML=isi;samakan(wadah,b)}else wadah.innerHTML=isi;
+  layarKini=S.tab;
   const n=$('#nav');n.hidden=false;
   n.innerHTML=[['rumah','rumah4','Rumah'],['catatan','lain','Catatan'],['','koin','Catat'],['laporan','grafik','Laporan'],['level','mahkota','Level']].map(x=>x[0]?`<button data-tab="${x[0]}" ${S.tab===x[0]?'aria-current="page"':''}>${img(x[1])}${x[2]}</button>`:`<button class="catat" data-catat>${img(x[1])}${x[2]}</button>`).join('');
   sinkron();gambarGrafik();Semangat.lukis();Pembuka.masuk();
