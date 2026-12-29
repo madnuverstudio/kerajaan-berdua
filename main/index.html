@@ -205,8 +205,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=3c68385b"></script>
-<script>window.VERSI="3c68385b";window.PENGINGAT="";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=3c68385b`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=af303f95"></script>
+<script>window.VERSI="af303f95";window.PENGINGAT="";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=af303f95`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -227,13 +227,15 @@ const SENDIRI={suami:['Pengembara Lusuh','Perantau Sederhana','Petani Rajin','Pe
 const JENIS={keluar:['Keluar','baju','Pengeluaran'],masuk:['Masuk','gaji','Pemasukan'],tabung:['Nabung','peti','Menabung'],ambil:['Ambil','dompet','Ambil tabungan']};
 JENIS.keluar[1]='turun';JENIS.masuk[1]='naik';
 const KAT={
-keluar:[['Makan','makan'],['Dapur','dapur'],['Tagihan','listrik'],['Langganan','langganan'],['Transport','transport'],['Sekolah','sekolah'],['Kesehatan','sehat'],['Rumah','rumah'],['Hiburan','hiburan'],['Pakaian','baju'],['Sedekah','sedekah'],['Hadiah','hadiah'],['Lainnya','lain']],
+keluar:[['Makan','makan'],['Dapur','dapur'],['Tagihan','listrik'],['Langganan','langganan'],['Transport','transport'],['Sekolah','sekolah'],['Kesehatan','sehat'],['Mandi & Cuci','mandi'],['Hiburan','hiburan'],['Pakaian','baju'],['Sedekah','sedekah'],['Hadiah','hadiah'],['Lainnya','lain']],
 masuk:[['Gaji','gaji'],['Usaha','usaha'],['Bonus','hadiah'],['Pinjaman','dompet'],['Lainnya','koin']],
 tabung:[['Tabungan','peti'],['Dana darurat','sehat'],['Rumah impian','rumah'],['Pendidikan','sekolah']],
 ambil:[['Tabungan','peti'],['Dana darurat','sehat'],['Rumah impian','rumah'],['Pendidikan','sekolah']]};
+/* Kategori yang sudah diganti, supaya catatan lamanya tetap bergambar. */
+const KATLAMA={Rumah:'rumah'};
 /* Pilihan cepat untuk kategori Langganan, disimpan sebagai keterangan supaya di Catatan terlihat langganan apa. */
 const LANGGANAN=['Aplikasi','Wifi','Paketan'];
-const ikon=t=>t.jenis==='tabung'||t.jenis==='ambil'?(katDari(t.jenis).find(k=>k[0]===t.kategori)||[0,'peti'])[1]:t.jenis==='hutang'?'monster'+tingkat(t.jumlah):utangDari(t)?'monster4':((KAT[t.jenis]||[]).find(k=>k[0]===t.kategori)||[0,t.jenis==='masuk'?'koin':'lain'])[1];
+const ikon=t=>t.jenis==='tabung'||t.jenis==='ambil'?(katDari(t.jenis).find(k=>k[0]===t.kategori)||[0,'peti'])[1]:t.jenis==='hutang'?'monster'+tingkat(t.jumlah):utangDari(t)?'monster4':((KAT[t.jenis]||[]).find(k=>k[0]===t.kategori)||[0,t.jenis==='masuk'?'koin':KATLAMA[t.kategori]||'lain'])[1];
 
 
 /* Hutang disimpan sebagai catatan berjenis "hutang" (kategori = kepada siapa). Pembayarannya adalah uang keluar
@@ -450,7 +452,7 @@ rapor(){
   ${baris('naik','Pemasukan '+rp(r.masuk),(v?selisih(r.masuk,r.lalu.masuk,ll).replace(/^./,x=>x.toUpperCase())+'. ':'')+(r.pinjam?`Di luar itu ada uang pinjaman ${rp(r.pinjam)}.`:'')||'Gaji, usaha, bonus, dan lainnya.')}
   ${baris('turun','Pengeluaran '+rp(r.keluar),(r.masuk?`${Math.round(r.keluar/r.masuk*100)}% dari pemasukan. `:'')+(v?selisih(r.keluar,r.lalu.keluar,ll).replace(/^./,x=>x.toUpperCase())+'.':'')||'Semua uang yang keluar bulan ini.')}
   ${baris('peti',r.tabung<0?'Tabungan berkurang '+rp(-r.tabung):'Ditabung '+rp(r.tabung),(v?`Di ${ll} ${r.lalu.tabung<0?'berkurang '+rp(-r.lalu.tabung):rp(r.lalu.tabung)}. `:'')+(r.masuk&&r.tabung>0?`Itu ${Math.round(r.tabung/r.masuk*100)}% dari pemasukan.`:r.tabung>0?'Peti harta makin penuh.':r.tabung?'Uangnya diambil dari peti harta.':'Belum ada yang masuk ke peti harta.'))}
-  ${r.boros?baris((KAT.keluar.find(k=>k[0]===r.boros[0])||[0,'lain'])[1],'Paling boros: '+esc(r.boros[0]),`${rp(r.boros[1])}, atau ${Math.round(r.boros[1]/r.total*100)}% dari belanja. ${v?selisih(r.boros[1],r.borosLalu,ll).replace(/^./,x=>x.toUpperCase())+'.':''}`):''}
+  ${r.boros?baris(ikon({jenis:'keluar',kategori:r.boros[0],id:''}),'Paling boros: '+esc(r.boros[0]),`${rp(r.boros[1])}, atau ${Math.round(r.boros[1]/r.total*100)}% dari belanja. ${v?selisih(r.boros[1],r.borosLalu,ll).replace(/^./,x=>x.toUpperCase())+'.':''}`):''}
   ${r.A.map(t=>baris('perisai',t.sisa<0?`Batas ${esc(t.nama)} jebol`:`Batas ${esc(t.nama)} ${r.selesai?'terjaga':'masih aman'}`,`Terpakai ${rp(t.pakai)} dari ${rp(t.jumlah)}.`)).join('')}
   ${r.bayar||r.baru.length?baris(r.kalah.length?'monster4':'monster1',r.kalah.length?`${r.kalah.length} monster hutang dikalahkan`:r.bayar?'Monster hutang diserang':'Monster hutang baru muncul',[r.bayar?`Hutang dibayar ${rp(r.bayar)}.`:'',r.baru.length?`Hutang baru ${rp(r.baru.reduce((x,t)=>x+t.jumlah,0))}.`:''].filter(Boolean).join(' ')):''}
   ${v?'':`<p class="kecil" style="margin-top:12px">${r.adaLalu?`Belum dibandingkan dengan ${ll}, karena ${kami} baru mulai mencatat ${dari(r.awal).toLocaleDateString('id-ID',{day:'numeric',month:'long'})}.`:`Ini babak pertama ${kami}, jadi belum ada bulan lain untuk dibandingkan.`}</p>`}</section>
