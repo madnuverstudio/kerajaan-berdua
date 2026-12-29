@@ -205,8 +205,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=af303f95"></script>
-<script>window.VERSI="af303f95";window.PENGINGAT="";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=af303f95`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=70660043"></script>
+<script>window.VERSI="70660043";window.PENGINGAT="";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=70660043`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -340,17 +340,19 @@ function tagihan(){
       const id=(cicil?'byr-'+t.id.slice(8)+'-t':'tgb-'+t.id.slice(4)+'-')+b.replace('-',''),x=S.tx.find(y=>y.id===id);
       return{...t,h,b,bayarId:id,x,nama:h?h.kategori:t.nama,jumlah:h?Math.min(t.jumlah,h.sisa):t.jumlah,tempo:b+'-'+String(Math.min(t.hari,hariBulan(b))).padStart(2,'0'),gambar:h?'monster'+tingkat(h.jumlah):(KAT.keluar.find(y=>y[0]===t.kategori)||[0,'kalender'])[1]}
     }).filter(y=>y.x?y.b===k:!h||h.sisa>0)}).sort((a,b)=>!!a.x-!!b.x||a.tempo.localeCompare(b.tempo))}
-/* Hadiah terbuka menurut rekor hari beruntun, jadi tidak hilang walau hari ini terlewat. Ukuran memakai satuan tinggi karakter. */
+/* Tiap orang punya hitungan sendiri: hanya karakter yang rajin mencatat yang mendapat hadiah.
+   Hadiah terbuka menurut rekor hari beruntun, jadi tidak hilang walau hari ini terlewat. Ukuran memakai satuan tinggi karakter. */
 const AKS=[['kacamata','Kacamata bintang',3,.33],['kalung','Kalung bunga',7,.25],['balon','Balon',14,.32,.31,.23,1],['kucing','Kucing oranye',30,.25,.71,.27],['naga','Bayi naga',60,.31,.7,.29],['sayap','Sayap emas',100,.86,.3,0,1]];
-const rekor=()=>{const h=tgl(new Date()),D=[...new Set(S.tx.map(t=>t.tanggal))].filter(d=>d<=h).sort();let m=0,n=0;D.forEach((d,i)=>{n=i&&tgl(geser(dari(d),-1))===D[i-1]?n+1:1;m=Math.max(m,n)});return m};
-const pakaian=r=>{const m=rekor(),L=AKS.filter(a=>m>=a[2]),x=S.rencana.find(t=>t.id==='rcn-aks-'+r);return x?L.find(a=>a[0]===x.kategori):L[L.length-1]};
+const hariCatat=r=>new Set(S.tx.filter(t=>S.solo||t.siapa===r&&t.jenis!=='hutang').map(t=>t.tanggal));
+const rekor=(r=S.peran)=>{const h=tgl(new Date()),D=[...hariCatat(r)].filter(d=>d<=h).sort();let m=0,n=0;D.forEach((d,i)=>{n=i&&tgl(geser(dari(d),-1))===D[i-1]?n+1:1;m=Math.max(m,n)});return m};
+const pakaian=r=>{const m=rekor(r),L=AKS.filter(a=>m>=a[2]),x=S.rencana.find(t=>t.id==='rcn-aks-'+r);return x?L.find(a=>a[0]===x.kategori):L[L.length-1]};
 /* Lebar, tinggi, tengah wajah, dan tinggi mata tiap gambar karakter. */
 const TUBUH={suami:[[179,405,.495,.286],[179,406,.497,.283],[247,413,.49,.286],[161,399,.49,.279],[177,402,.497,.281],[180,405,.497,.281],[208,416,.452,.3],[238,427,.538,.317]],istri:[[182,408,.503,.293],[167,406,.48,.288],[153,414,.49,.3],[155,414,.49,.3],[163,403,.465,.29],[157,404,.49,.29],[221,415,.496,.3],[240,420,.533,.305]]};
 function badan(r,l,a=pakaian(r)){
   const[w,h,cx,mata]=TUBUH[r][l],f=h/w,t=a&&(a[0]==='kacamata'?mata-.08:a[0]==='kalung'?mata+.12:a[4]),x=a&&cx+(a[5]||0)*f*(r==='suami'?1:-1);
   const p=a?`<img src="${A['aks_'+a[0]]}" alt="${a[1]}" style="width:${(a[3]*f*100).toFixed(1)}%;height:auto;left:${((x-a[3]*f/2)*100).toFixed(1)}%;top:${(t*100).toFixed(1)}%">`:'';
   return`<span class="badan" style="aspect-ratio:${w}/${h}">${a&&a[6]?p:''}${img(r+(l+1),'tubuh',alt(r,l))}${a&&!a[6]?p:''}</span>`}
-function runtun(){const h=new Set(S.tx.map(t=>t.tanggal));let d=new Date(),n=0;if(!h.has(tgl(d)))d=geser(d,-1);while(h.has(tgl(d))){n++;d=geser(d,-1)}return n}
+function runtun(r=S.peran){const h=hariCatat(r);let d=new Date(),n=0;if(!h.has(tgl(d)))d=geser(d,-1);while(h.has(tgl(d))){n++;d=geser(d,-1)}return n}
 
 /* ---------- Grafik per bulan ---------- */
 const kini=()=>tgl(new Date()).slice(0,7);
@@ -465,7 +467,7 @@ rencana(){
   <section class="panel"><h2>Batas belanja</h2>${B.length?B.map(kartuBatas).join('')+'<p class="kecil" style="margin-top:10px">Ketuk batas untuk mengubah angkanya.</p>':'<p class="kecil">Tentukan paling banyak berapa sebulan. Energinya berkurang tiap belanja.</p>'}${tambah('batas','Tambah batas')}</section>`},
 hadiah(){
   const m=rekor(),r=runtun(),kini_=pakaian(S.peran);
-  return`<section class="panel">${kembali}<h2>Hadiah misi</h2><p class="kecil">Mencatat ${r} hari beruntun, rekor ${m} hari. ${S.solo?'':'Catatan suami atau istri sama-sama dihitung. '}Hadiah yang sudah terbuka tidak hilang walau besok terlewat.</p></section>
+  return`<section class="panel">${kembali}<h2>Hadiah misi</h2><p class="kecil">${S.solo?'':'Hitungannya sendiri-sendiri. Hadiah hanya untuk karakter yang rajin mencatat. '}Hadiah yang sudah terbuka tidak hilang walau besok terlewat.</p>${orang().map(o=>`<div class="misi">${img(o+(levelDari(tabungan())+1))}<div><b>${esc(S.pemain[o].nama)}${o===S.peran&&!S.solo?' (kamu)':''}</b><span class="kecil">${runtun(o)} hari beruntun, rekor ${rekor(o)} hari</span></div></div>`).join('')}</section>
   <section class="panel"><h2>Aksesoris ${esc(S.pemain[S.peran].nama)}</h2><div class="baju">${AKS.map(a=>{const b=m>=a[2],p=kini_===a;return`<div class="${b?'':'tutupan'}" ${p?'aria-pressed="true"':''}>${img('aks_'+a[0],'',a[1])}<b>${a[1]}</b><span class="kecil">${a[2]} hari beruntun</span>${b?`<button class="btn ${p?'polos':''}" data-aks="${p?'':a[0]}">${p?'Lepas':'Pakai'}</button>`:`<span class="kecil">${a[2]-r} hari lagi</span>`}</div>`}).join('')}</div></section>`},
 rumah(){
   const n=tabungan(),l=levelDari(n),akhir=l===7,a=S.target[l],b=S.target[l+1],p=akhir?100:Math.max(0,Math.min(100,(n-a)/(b-a)*100));
@@ -482,7 +484,7 @@ rumah(){
   <p class="kecil">${akhir?`Level tertinggi tercapai. Istana ini milik ${S.solo?'kamu':'kalian'}!`:`Kurang <b>${rp(b-n)}</b> lagi untuk naik ke ${LEVEL[l+1][0]}`}</p>
   <div class="tiga"><div><span>Isi dompet</span><b class="${dompet()<0?'min':''}">${singkat(dompet())}</b></div><div><span>Masuk bulan ini</span><b class="plus">${singkat(msk)}</b></div><div><span>Keluar bulan ini</span><b class="min">${singkat(klr)}</b></div></div></section>
   ${panelRencana()}${panelHutang()}
-  <section class="panel"><h2>Misi${r>1?` · ${r} hari beruntun`:''}</h2>${misi.map(m=>`<div class="misi ${m[0]?'':'belum'}">${img(m[1])}<div><b>${m[2]}</b><span class="kecil">${esc(m[3])}</span></div>${m[0]?`<img src="${A.centang}" alt="Selesai" style="width:32px;height:32px">`:''}</div>`).join('')}${hadiahBerikut()}</section>
+  <section class="panel"><h2>Misi${r>1?` · kamu ${r} hari beruntun`:''}</h2>${misi.map(m=>`<div class="misi ${m[0]?'':'belum'}">${img(m[1])}<div><b>${m[2]}</b><span class="kecil">${esc(m[3])}</span></div>${m[0]?`<img src="${A.centang}" alt="Selesai" style="width:32px;height:32px">`:''}</div>`).join('')}${hadiahBerikut()}</section>
   <section class="panel"><h2>Catatan terbaru</h2>${S.tx.length?urut(S.tx).slice(0,5).map(barisTx).join(''):kosong('Belum ada catatan. Tekan tombol koin untuk mulai.')}</section>
   ${NYATA?'':'<p class="sinkron">Versi coba dengan data contoh, tersimpan di perangkat ini saja</p>'}`},
 catatan(){
