@@ -15,7 +15,11 @@ const JENIS = { masuk: 'Pemasukan', keluar: 'Pengeluaran', tabung: 'Menabung', a
 const TARGET_AWAL = [0, 500000, 2000000, 5000000, 15000000, 50000000, 150000000, 500000000];
 const NAMA_LEVEL = ['Tenda Tambal', 'Gubuk Bambu', 'Pondok Kayu', 'Rumah Bata', 'Rumah Modern', 'Vila Tepi Kolam', 'Kastil Biru', 'Istana Emas'];
 const KOLOM_HUTANG = ['Tanggal', 'Siapa', 'Kepada', 'Jumlah', 'Jatuh tempo', 'Keterangan', 'Sisa', 'ID'];
-const ID_TAB = { Catatan: 101, Level: 102, Ringkasan: 103, _app: 104, Hutang: 105 };
+const ID_TAB = { Catatan: 101, Level: 102, Ringkasan: 103, _app: 104, Hutang: 105, Rencana: 106 };
+/* Batas belanja, tagihan rutin, target impian, dan aksesoris yang dipakai. Satu baris satu rencana. */
+const KOLOM_RENCANA = ['Jenis', 'Nama', 'Untuk', 'Jumlah', 'Mulai atau target', 'Tanggal tiap bulan', 'Catatan', 'ID'];
+const RENCANA = { batas: 'Batas belanja', tagihan: 'Tagihan rutin', target: 'Target impian', aksesoris: 'Aksesoris' };
+const BATAS_AWAL = 2500000;
 const JUMLAH_ASET = 4;
 const HARI = 86400000;
 const AWAL_SERIAL = 25569; // nomor hari 1 Januari 1970 di spreadsheet
@@ -64,6 +68,7 @@ function api(aksi, data) {
     const k = { id: id, isi: isi, peran: peran, email: email };
     if (aksi === 'muat' || aksi === 'siapkan') return ok_(muat_(k));
     const kerja = (/^htg-/.test(data.id || '') ? { tambah: tambahHutang_, ubah: ubahHutang_, hapus: hapusHutang_ }
+      : /^rcn-/.test(data.id || '') ? { tambah: tambahRencana_, ubah: ubahRencana_, hapus: hapusRencana_ }
       : { tambah: tambah_, ubah: ubah_, hapus: hapus_, atur: atur_ })[aksi];
     if (!kerja) throw new Error('Permintaan tidak dikenal.');
     return ok_(kerja(k, data));
@@ -80,7 +85,7 @@ function takAda_(e) {
 
 function pesan_(e) {
   const s = String(e && e.message || e);
-  if (/Unable to parse range/i.test(s)) return 'Nama tab di spreadsheet berubah. Kembalikan nama tab Catatan, Hutang, Level, dan Ringkasan.';
+  if (/Unable to parse range/i.test(s)) return 'Nama tab di spreadsheet berubah. Kembalikan nama tab Catatan, Hutang, Rencana, Level, dan Ringkasan.';
   if (/quota|rate limit/i.test(s)) return 'Google sedang ramai. Coba lagi sebentar.';
   if (/lock/i.test(s)) return 'Pasangan kamu sedang menyimpan. Coba lagi sebentar.';
   return s;
@@ -208,23 +213,25 @@ function atur_(k, d) {
 /* ---------- Spreadsheet ---------- */
 
 function baca_(id) {
-  try { return bacaTab_(id); } catch (e) {
-    /* Spreadsheet dari versi lama belum punya tab Hutang. */
-    if (!/Unable to parse range: '?Hutang/i.test(String(e && e.message || e))) throw e;
-    try { siapkanHutang_(id); } catch (x) { if (!/already exists/i.test(String(x && x.message || x))) throw x; }
-    return bacaTab_(id);
+  /* Spreadsheet dari versi lama belum punya tab Hutang atau Rencana. */
+  for (let sisa = 2; ; sisa--) {
+    try { return bacaTab_(id); } catch (e) {
+      const m = /Unable to parse range: '?(Hutang|Rencana)/i.exec(String(e && e.message || e));
+      if (!m || !sisa) throw e;
+      try { (/hutang/i.test(m[1]) ? siapkanHutang_ : siapkanRencana_)(id); } catch (x) { if (!/already exists/i.test(String(x && x.message || x))) throw x; }
+    }
   }
 }
 
 function bacaTab_(id) {
   const v = Sheets.Spreadsheets.Values.batchGet(id, {
-    ranges: ['Catatan!A2:H', 'Level!C2:C9', '_app!A1', 'Hutang!A2:H'],
+    ranges: ['Catatan!A2:H', 'Level!C2:C9', '_app!A1', 'Hutang!A2:H', 'Rencana!A2:H'],
     valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER'
   }).valueRanges.map(function (r) { return r.values || []; });
   let app;
   try { app = JSON.parse(v[2][0][0]); } catch (e) { /* diperiksa di bawah */ }
   if (!app || !app.suami || !app.istri) throw new Error('Spreadsheet ini bukan buatan Kerajaan Berdua, atau tab _app terhapus.');
-  return { baris: v[0], target: v[1], app: app, hutang: v[3] };
+  return { baris: v[0], target: v[1], app: app, hutang: v[3], rencana: v[4] };
 }
 
 function tulis_(id, rentang, nilai) {
@@ -256,6 +263,7 @@ function buatBuku_(p) {
     Sheets.Spreadsheets.Values.update({ values: isiRingkasan_() }, id, 'Ringkasan!A1:E18', { valueInputOption: 'USER_ENTERED' });
     Sheets.Spreadsheets.batchUpdate({ requests: rupa_() }, id);
     siapkanHutang_(id);
+    siapkanRencana_(id);
   } catch (e) {
     try { Drive.Files.update({ trashed: true }, id); } catch (x) { /* biarkan, kesalahan asli lebih penting */ }
     throw e;
@@ -274,6 +282,14 @@ function siapkanHutang_(id) {
       rumus_(id, 'Ringkasan!A5:B5', [['Sisa hutang', '=SUM(Hutang!G2:G)']]);
     }
   } catch (e) { /* tab Ringkasan boleh diubah atau dihapus pemiliknya */ }
+}
+
+/** Membuat tab Rencana dengan satu batas belanja awal yang bisa diubah dari aplikasi. */
+function siapkanRencana_(id) {
+  Sheets.Spreadsheets.batchUpdate({ requests: [
+    { addSheet: { properties: { sheetId: ID_TAB.Rencana, title: 'Rencana', index: 2, gridProperties: { rowCount: 500, columnCount: 8, frozenRowCount: 1 } } } }
+  ].concat(rupa_('Rencana')) }, id);
+  tulis_(id, 'Rencana!A1:H2', [KOLOM_RENCANA, [RENCANA.batas, 'Makan dan Dapur', 'Makan, Dapur', BATAS_AWAL, '', '', '', 'rcn-batas-awal']]);
 }
 
 function rumus_(id, rentang, nilai) {
@@ -304,7 +320,7 @@ function isiRingkasan_() {
   return isi;
 }
 
-function rupa_(hutang) {
+function rupa_(tab) {
   function kotak(tab, y1, y2, x1, x2) {
     const r = { sheetId: ID_TAB[tab], startRowIndex: y1, startColumnIndex: x1, endColumnIndex: x2 };
     if (y2) r.endRowIndex = y2;
@@ -321,7 +337,12 @@ function rupa_(hutang) {
     return { updateDimensionProperties: { range: { sheetId: ID_TAB[tab], dimension: 'COLUMNS', startIndex: x, endIndex: x + 1 },
       properties: sembunyi ? { hiddenByUser: true } : { pixelSize: px }, fields: sembunyi ? 'hiddenByUser' : 'pixelSize' } };
   }
-  if (hutang) return [
+  if (tab === 'Rencana') return [
+    kepala('Rencana', 0, 8),
+    angka(kotak('Rencana', 1, 0, 3, 4), 'NUMBER', '#,##0'), angka(kotak('Rencana', 1, 0, 4, 5), 'DATE', 'dd/mm/yyyy'),
+    lebar('Rencana', 0, 130), lebar('Rencana', 1, 200), lebar('Rencana', 2, 180), lebar('Rencana', 4, 140), lebar('Rencana', 5, 150), lebar('Rencana', 7, 0, true)
+  ];
+  if (tab) return [
     kepala('Hutang', 0, 8),
     angka(kotak('Hutang', 1, 0, 0, 1), 'DATE', 'dd/mm/yyyy'), angka(kotak('Hutang', 1, 0, 4, 5), 'DATE', 'dd/mm/yyyy'),
     angka(kotak('Hutang', 1, 0, 3, 4), 'NUMBER', '#,##0'), angka(kotak('Hutang', 1, 0, 6, 7), 'NUMBER', '#,##0'),
@@ -449,6 +470,44 @@ function hapusHutang_(k, d) {
   });
 }
 
+/* ---------- Rencana ---------- */
+
+function barisRencana_(d) {
+  if (!Object.prototype.hasOwnProperty.call(RENCANA, d.jenis || '')) throw new Error('Jenis rencana tidak dikenal.');
+  const nama = teks_(d.nama, 60), jumlah = Math.round(Number(d.jumlah) || 0), hari = Math.round(Number(d.hari) || 0);
+  if (!nama) throw new Error('Isi namanya dulu.');
+  if (d.jenis !== 'aksesoris' && !(jumlah > 0 && jumlah <= 1e12)) throw new Error('Jumlah harus lebih dari nol.');
+  if (d.jenis === 'tagihan' && !(hari >= 1 && hari <= 31 && d.tanggal)) throw new Error('Tanggal tagihan belum benar.');
+  if (!/^rcn-[\w-]{4,36}$/.test(d.id || '')) throw new Error('ID rencana tidak sah.');
+  return [RENCANA[d.jenis], nama, teks_(d.kategori, 200), jumlah || '', d.tanggal ? serial_(d.tanggal) : '', d.jenis === 'tagihan' ? hari : '', teks_(d.ket, 120), d.id];
+}
+
+function tambahRencana_(k, d) {
+  const b = barisRencana_(d);
+  return kunci_(LockService.getScriptLock(), function () {
+    const h = baca_(k.id).rencana;
+    if (!cariBaris_(h, d.id)) tulis_(k.id, 'Rencana!A' + (h.length + 2) + ':H' + (h.length + 2), [b]);
+    return { id: d.id };
+  });
+}
+
+function ubahRencana_(k, d) {
+  const b = barisRencana_(d);
+  return kunci_(LockService.getScriptLock(), function () {
+    const y = cariBaris_(baca_(k.id).rencana, d.id);
+    if (!y) throw new Error('Rencana ini sudah dihapus.');
+    tulis_(k.id, 'Rencana!A' + y + ':H' + y, [b]);
+    return { id: d.id };
+  });
+}
+
+function hapusRencana_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    hapusBaris_(k.id, 'Rencana', cariBaris_(baca_(k.id).rencana, d.id));
+    return { id: d.id };
+  });
+}
+
 function hapusBaris_(id, tab, y) {
   if (y) {
     Sheets.Spreadsheets.batchUpdate({ requests: [{ deleteDimension: {
@@ -484,13 +543,22 @@ function muat_(k) {
       jumlah: jumlah, tempo: typeof r[4] === 'number' ? tanggal_(r[4]) : '', ket: String(r[5] || ''), pada: 0
     });
   });
+  const balikR = {}, rencana = [];
+  Object.keys(RENCANA).forEach(function (j) { balikR[RENCANA[j].toLowerCase()] = j; });
+  k.isi.rencana.forEach(function (r, i) {
+    const jenis = balikR[String(r[0] || '').trim().toLowerCase()], jumlah = Number(r[3]) || 0, hari = Math.round(Number(r[5]) || 0);
+    if (!jenis || !String(r[1] || '').trim() || jenis !== 'aksesoris' && !(jumlah > 0) || jenis === 'tagihan' && !(hari >= 1 && hari <= 31)) return;
+    if (!/^rcn-/.test(r[7] || '')) { r[7] = 'rcn-' + Utilities.getUuid().replace(/-/g, '').slice(0, 16); idBaru.push({ range: 'Rencana!H' + (i + 2), values: [[r[7]]] }); }
+    rencana.push({ id: r[7], jenis: jenis, nama: String(r[1]), kategori: String(r[2] || ''), jumlah: jumlah,
+      tanggal: typeof r[4] === 'number' ? tanggal_(r[4]) : '', hari: hari, ket: String(r[6] || '') });
+  });
   if (idBaru.length) Sheets.Spreadsheets.Values.batchUpdate({ valueInputOption: 'RAW', data: idBaru }, k.id);
   const t = k.isi.target.map(function (r) { return Number(r[0]); });
   const target = t.length === 8 && t[0] === 0 && t.every(function (x, i) { return !i || x > t[i - 1]; }) ? t : TARGET_AWAL;
   const pemilik = p.pemilik === k.email, dia = lawan_(k.peran), tautan = properti_('TAUTAN');
   function orang(r) { return { email: p[r].email, nama: p[r].nama }; }
   return {
-    status: 'siap', email: k.email, peran: k.peran, target: target, tx: tx, pemilik: pemilik,
+    status: 'siap', email: k.email, peran: k.peran, target: target, tx: tx, rencana: rencana, pemilik: pemilik,
     url: 'https://docs.google.com/spreadsheets/d/' + k.id + '/edit',
     pemain: { suami: orang('suami'), istri: orang('istri') },
     undangan: pemilik && p[dia].email && !p[dia].masuk && tautan ? tautan + '?gabung=' + k.id : ''
