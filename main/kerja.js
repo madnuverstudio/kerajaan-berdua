@@ -106,7 +106,7 @@ const PropertiesService = {
     setProperty: (k, v) => { SESI.buku = v; postMessage({ ingat: 'buku', nilai: v }); }
   })
 };
-importScripts('server.js?v=b97ab0dd');
+importScripts('server.js?v=b66a35ad');
 onmessage = e => {
   const { no, aksi, data, sesi } = e.data;
   SESI = sesi;

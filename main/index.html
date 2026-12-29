@@ -47,7 +47,8 @@ img{max-width:100%;display:block}
 .ganggu>*{position:absolute}
 .ganggu .si{left:63%;bottom:42%;width:31%;height:31%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:auto;filter:drop-shadow(0 3px 2px #0005)}
 .ganggu .debu{bottom:39%;width:17%;opacity:0}.ganggu .debu.a{left:56%}.ganggu .debu.b{left:84%}
-.ganggu .plang{left:50%;top:72%;transform:translateX(-50%);background:var(--kertas);color:var(--redup);border:2.5px solid var(--kayu);border-radius:12px;box-shadow:0 3px 0 var(--kayu);padding:3px 10px 4px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
+.ganggu .plang{right:-14%;top:3%;text-align:center;background:var(--kertas);color:var(--redup);border:2.5px solid var(--kayu);border-radius:12px;box-shadow:0 3px 0 var(--kayu);padding:3px 10px 4px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
+.ganggu .plang::after{content:"";position:absolute;left:38%;bottom:-11px;border:solid transparent;border-width:9px 7px 0;border-top-color:var(--kayu)}
 .ganggu .plang b{display:block;color:var(--merah);font:400 16px/1.1 "Lilita One",Nunito,sans-serif}
 .orang{bottom:0;width:32%;height:57%}
 .orang.s{left:-1%}.orang.i{right:-1%}
@@ -161,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .kabar button{background:none;border:0;color:var(--emas);font-weight:800;min-height:32px;flex:none}
 /* Kalimat penyemangat: balon obrolan kecil di antara kedua karakter, ekornya menunjuk ke yang bicara. */
 .dunia>.balon{z-index:3;left:50%;top:60%;width:39%;transform:translateX(-50%);border:2.5px solid var(--kayu);border-radius:16px;background:#fff;color:var(--tinta);padding:6px 8px 7px;font-size:13px;font-weight:800;line-height:1.22;text-align:center;text-wrap:balance;overflow-wrap:break-word}
-.dunia:has(.ganggu)>.balon{top:74%}@media(max-width:359px){.dunia>.balon{font-size:10.5px}}
+@media(max-width:359px){.dunia>.balon{font-size:10.5px}}
 .balon::before,.balon::after{content:"";position:absolute;top:10px;border:solid transparent}
 .balon::before{border-width:7px 13px 7px 0;border-right-color:var(--kayu);left:-13px}.balon::after{border-width:4.5px 9px 4.5px 0;border-right-color:#fff;left:-8px;top:12.5px}
 .balon.i::before{border-width:7px 0 7px 13px;border-left-color:var(--kayu);left:auto;right:-13px}.balon.i::after{border-width:4.5px 0 4.5px 9px;border-left-color:#fff;left:auto;right:-8px}
@@ -216,8 +217,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=b97ab0dd"></script>
-<script>window.VERSI="b97ab0dd";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=b97ab0dd`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=b66a35ad"></script>
+<script>window.VERSI="b66a35ad";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=b66a35ad`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
