@@ -4,8 +4,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "observability": { "enabled": true },
-  // Jam 14.00 UTC = 21.00 WIB
-  "triggers": { "crons": ["0 14 * * *"] },
+  // Jam 01.00 dan 14.00 UTC = 08.00 (tagihan) dan 21.00 WIB (belum mencatat)
+  "triggers": { "crons": ["0 1 * * *", "0 14 * * *"] },
   "durable_objects": { "bindings": [{ "name": "PENGINGAT", "class_name": "Pengingat" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Pengingat"] }]
 }
