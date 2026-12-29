@@ -207,6 +207,29 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .muka .tenda{width:62%;margin:0 auto 10px}
 .kosong{text-align:center;padding:8px 0}
 .kosong img{width:84px;margin:0 auto 8px}
+/* Pembuka: pulau di kejauhan di balik awan dan kabut. Setelah data siap, awan menepi, kamera mendekat, dan pulaunya mendarat tepat di tempatnya di halaman Rumah. */
+#pembuka{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none;background:var(--langit);transition:opacity .5s ease}
+#pembuka>*{position:absolute}
+#pembuka .cakrawala{inset:0;background:center/cover no-repeat;transition:transform 1.4s cubic-bezier(.5,0,.25,1)}
+#pembuka .jauh{left:50%;top:42%;width:46vw;max-width:240px;aspect-ratio:1;margin:-120px 0 0 max(-23vw,-120px);transition:transform 1.25s cubic-bezier(.5,0,.2,1);will-change:transform}
+#pembuka .jauh img{width:100%;height:100%;object-fit:contain;object-position:top}
+#pembuka .kabut{inset:-10%;background:radial-gradient(60% 34% at 50% 44%,#fff7 0,#fffb 60%,#fffe 100%);transition:opacity 1.1s ease}
+#pembuka .mega{left:var(--x);top:var(--y);width:208px;margin:-72px 0 0 -104px;transform:scale(var(--s));transition:transform 1.35s cubic-bezier(.55,0,.35,1),opacity .55s ease .7s;will-change:transform}
+#pembuka .mega img{width:100%;filter:blur(4px) saturate(.55) brightness(1.07)}
+#pembuka .pesan{left:24px;right:24px;top:68%;text-align:center;color:var(--tinta);font-size:15px;transition:opacity .25s}
+#pembuka .pesan b{display:block;font:400 24px/1.2 "Lilita One",Nunito,sans-serif;margin-bottom:2px}
+#pembuka.masuk{opacity:0;transition:opacity .55s ease .8s}
+#pembuka.masuk .cakrawala{transform:scale(1.35)}
+#pembuka.masuk .kabut,#pembuka.masuk .pesan{opacity:0}
+#pembuka.masuk .mega{transform:translate(var(--dx),var(--dy)) scale(calc(var(--s)*2.4));opacity:0}
+#pembuka.pudar{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+#pembuka .mega img{animation:hanyut var(--t) ease-in-out infinite alternate}@keyframes hanyut{from{transform:translateX(-9%)}to{transform:translateX(9%) translateY(-4%)}}
+#pembuka .jauh img{animation:naik 2.6s ease-in-out infinite alternate}
+.tiba .atas{animation:tibaatas .6s ease-out .75s both}.tiba #app .panel{animation:tibabawah .6s ease-out .85s both}.tiba .orang .badan,.tiba .orang .awan,.tiba .orang b,.tiba .ganggu{animation:tibapudar .5s ease-out .95s both}.tiba #nav{animation:tibanav .55s cubic-bezier(.2,1.1,.4,1) .8s both}
+@keyframes tibaatas{from{opacity:0;transform:translateY(-40px)}}@keyframes tibabawah{from{opacity:0;transform:translateY(50px)}}@keyframes tibapudar{from{opacity:0}}@keyframes tibanav{from{transform:translateY(130%)}}
+}
+@media(prefers-reduced-motion:reduce){#pembuka,#pembuka *{transition:none!important}#pembuka.masuk,#pembuka.pudar{transition:opacity .3s!important}}
 </style>
 <link rel="manifest" href="aplikasi.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png"><link rel="icon" href="../ikon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kerajaan"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4fb3cf"><meta name="referrer" content="no-referrer"></head>
 <body>
@@ -217,8 +240,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=b66a35ad"></script>
-<script>window.VERSI="b66a35ad";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=b66a35ad`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=92b24315"></script>
+<script>window.VERSI="92b24315";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=92b24315`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -531,7 +554,7 @@ function gambar(){
   $('#app').innerHTML=LAYAR[S.tab]();
   const n=$('#nav');n.hidden=false;
   n.innerHTML=[['rumah','rumah4','Rumah'],['catatan','lain','Catatan'],['','koin','Catat'],['laporan','grafik','Laporan'],['level','mahkota','Level']].map(x=>x[0]?`<button data-tab="${x[0]}" ${S.tab===x[0]?'aria-current="page"':''}>${img(x[1])}${x[2]}</button>`:`<button class="catat" data-catat>${img(x[1])}${x[2]}</button>`).join('');
-  sinkron();gambarGrafik();Semangat.lukis();
+  sinkron();gambarGrafik();Semangat.lukis();Pembuka.masuk();
 }
 function sinkron(){const e=$('#sinkron');if(!e)return;e.innerHTML=NYATA&&antre.length?`<button class="sinkron" data-kirim style="border:0">${img('putar')}${mengirim?'Menyimpan ke spreadsheet':antre.length+' catatan menunggu, ketuk untuk kirim ulang'}</button>`:''}
 
@@ -814,7 +837,31 @@ async function simpanAtur(b){
   try{pakai(await panggil('atur',d));$('#atur').close();gambar();kabar('Pengaturan tersimpan.');if(d.emailPasangan&&S.undangan)bukaAtur()}
   catch(e){$('#salahAtur').textContent=e.message;b.disabled=false}
 }
-const muka=(isi)=>{$('#nav').hidden=true;$('#app').innerHTML=`<div class="muka">${img('rumah1','tenda')}<section class="panel">${isi}</section></div>`};
+/* ---------- Animasi pembuka ----------
+   Berjalan selama catatan diambil, jadi waktu tunggunya hampir tidak bertambah. Tidak pernah menghalangi sentuhan. */
+const Pembuka={
+  e:null,mulaiPada:0,
+  /* Letak, ukuran, dan arah menepi tiap awan. Yang besar paling dekat dengan kamera. */
+  AWAN:[[8,20,1.5,-90,-10],[95,27,1.7,90,-8],[50,8,1.3,10,-60],[20,56,1.6,-80,20],[84,57,1.5,85,18],[50,63,1.5,-10,60],[0,84,2.4,-90,40],[100,88,2.6,90,40],[52,97,2.5,0,60]],
+  buka(){
+    if(Pembuka.e)return;$('#nav').hidden=true;$('#app').innerHTML='';
+    const e=document.createElement('div');e.id='pembuka';e.setAttribute('role','status');
+    e.innerHTML=`<div class="cakrawala"></div><div class="jauh">${img('rumah'+Math.min(8,Math.max(1,+ambilSimpan('level',1)||1)))}</div><div class="kabut"></div>${Pembuka.AWAN.map(([x,y,s,dx,dy],i)=>`<div class="mega" style="--x:${x}%;--y:${y}%;--s:${s};--dx:${dx}vw;--dy:${dy}vh;--t:${3+i%4}s">${img('awan')}</div>`).join('')}<p class="pesan"><b>Membuka gerbang</b>Mengambil catatan dari spreadsheet</p>`;
+    if(A.langit)e.firstChild.style.backgroundImage=`url(${A.langit})`;
+    document.body.append(e);Pembuka.e=e;Pembuka.mulaiPada=performance.now()},
+  masuk(){
+    const e=Pembuka.e;if(!e)return;Pembuka.e=null;simpan('level',levelDari(tabungan())+1);document.body.classList.add('tiba');
+    const jalan=()=>{
+      const asal=e.querySelector('.jauh'),akhir=$('.pulau'),gbr=$('.pulau>img');if(gbr)asal.firstChild.src=gbr.src;
+      /* Animasi muncul di halaman dihitung mulai dari sini, bukan dari saat data siap. */
+      document.body.classList.remove('tiba');void document.body.offsetWidth;document.body.classList.add('tiba');
+      if(akhir){const a=asal.getBoundingClientRect(),b=akhir.getBoundingClientRect();asal.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${b.width/a.width})`}
+      e.classList.add('masuk');setTimeout(()=>e.remove(),1500);setTimeout(()=>document.body.classList.remove('tiba'),1700)};
+    setTimeout(jalan,Math.max(0,700-(performance.now()-Pembuka.mulaiPada)))},
+  /* Kalau yang muncul layar masuk atau pesan gagal, awannya cukup memudar. */
+  pudar(){const e=Pembuka.e;if(!e)return;Pembuka.e=null;e.classList.add('pudar');setTimeout(()=>e.remove(),600)}
+};
+const muka=(isi)=>{Pembuka.pudar();$('#nav').hidden=true;$('#app').innerHTML=`<div class="muka">${img('rumah1','tenda')}<section class="panel">${isi}</section></div>`};
 const INFO={solo:'Cukup akun Google kamu. Pasangan bisa ditambahkan nanti dari Pengaturan.',berdua:'Pasangan akan diberi akses ke spreadsheet ini. Setelah itu kamu dapat tautan undangan untuk dikirim.'};
 const undangan=()=>S.undangan?`<div class="panel" style="margin-top:14px;box-shadow:none"><p class="label" style="margin-top:0">Undangan belum diterima</p><p class="kecil">Kirim tautan ini ke pasangan kamu. Hanya ${esc(S.pemain[S.peran==='suami'?'istri':'suami'].email)} yang bisa memakainya.</p><input readonly aria-label="Tautan undangan" value="${esc(S.undangan)}" onfocus="this.select()"><a class="btn penuh" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Ayo catat keuangan bareng di Kerajaan Berdua: '+S.undangan)}">Kirim lewat WhatsApp</a></div>`:'';
 /* Google memberi akses ke spreadsheet pasangan hanya setelah berkasnya dipilih di jendela Google. */
@@ -933,7 +980,7 @@ if(NYATA){
   setInterval(()=>{if(!document.hidden&&!$('#nav').hidden&&S.email&&!document.activeElement.matches('input,select')&&!tundaHapus)muat(true)},60000);
   addEventListener('online',kuras);
 }
-function mulai(){if(NYATA)muka('<h2>Membuka gerbang</h2><p>Mengambil catatan dari spreadsheet.</p>');if(NYATA&&GABUNG&&!sudahGabung)gabung();else muat()}
+function mulai(){Pembuka.buka();if(NYATA&&GABUNG&&!sudahGabung)gabung();else muat()}
 if(A.langit)$('#latar').style.backgroundImage=`url(${A.langit})`;
 mulai();
 }
