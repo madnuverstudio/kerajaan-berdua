@@ -26,28 +26,30 @@ button{cursor:pointer;touch-action:manipulation}
 img{max-width:100%;display:block}
 [hidden]{display:none!important}
 #latar{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
-#app{max-width:480px;margin:auto;min-height:100%;padding:calc(12px + var(--atas)) 16px calc(112px + var(--bawah))}
+#app{max-width:480px;margin:auto;min-height:100%;padding:calc(12px + var(--atas)) 16px calc(100px + var(--bawah))}
 /* Di mode layar penuh, iPhone memendekkan layar setinggi baris jam kalau isi halaman pas atau lebih pendek, sehingga bar bawah terangkat. Halaman dibuat sedikit lebih tinggi supaya bar selalu menempel ke tepi. */
-@media(display-mode:standalone){#app{min-height:calc(100dvh + var(--atas) + 1px)}}
-.panel{background:var(--kertas);border:3px solid var(--kayu);border-radius:20px;box-shadow:0 5px 0 var(--kayu);padding:16px;margin-bottom:18px}
+/* iPhone juga mengaburkan sekitar 30 poin di bawah baris jam, jadi isi halaman dimulai sesudahnya. */
+@media(display-mode:standalone){#app{min-height:calc(100dvh + var(--atas) + 1px);padding-top:calc(12px + var(--atas) + min(20px,var(--atas)))}}
+/* Garis tebal dan bayangan keras hanya untuk yang bisa ditekan. Kotak isi cukup kertas polos. */
+.panel{background:var(--kertas);border-radius:20px;box-shadow:0 3px 10px #3f241240;padding:16px;margin-bottom:14px}
 .atas{display:flex;align-items:center;gap:10px}
-.papan{flex:1;background:var(--kayu);color:#fff;border-radius:16px;padding:9px 14px;box-shadow:0 4px 0 #351d0b}
-.papan h1{font-size:23px}
-.papan p{font-size:14px;color:#ffe3a6}
+.papan{flex:1;background:var(--kayu);color:#fff;border-radius:16px;padding:7px 14px 6px}
+.papan h1{font-size:22px}
+.papan p{font-size:14px;line-height:1.3;color:#ffe3a6}
 .bulat{width:52px;height:52px;border-radius:16px;border:3px solid var(--kayu);background:var(--kertas);padding:5px;box-shadow:0 4px 0 var(--kayu);flex:none}
 .bulat img{width:100%;height:100%;object-fit:contain}
-.dunia{position:relative;height:min(92vw,424px);margin:6px 0 4px}
+.dunia{position:relative;height:min(86vw,397px);margin:6px 0 6px}
 .dunia>*{position:absolute}
-.pulau{left:50%;top:0;width:78%;height:86%;margin-left:-39%}
+.pulau{left:50%;top:0;width:78%;aspect-ratio:1;margin-left:-39%}
 .pulau>img{width:100%;height:100%;object-fit:contain;object-position:top}
-/* Selama masih ada hutang, monsternya melompat di depan rumah dan mendarat keras sampai pulaunya terguncang. */
+/* Selama masih ada hutang, monsternya melompat di samping rumah dan mendarat keras sampai pulaunya terguncang. */
 .ganggu{position:absolute;left:0;right:0;top:0;aspect-ratio:1;border:0;background:none;padding:0;pointer-events:none}
 .ganggu>*{position:absolute}
-.ganggu .si{left:37%;bottom:36%;width:43%;height:43%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:auto;filter:drop-shadow(0 3px 2px #0005)}
-.ganggu .debu{bottom:33%;width:24%;opacity:0}.ganggu .debu.a{left:27%}.ganggu .debu.b{left:67%}
-.ganggu .plang{left:50%;top:70%;transform:translateX(-50%) rotate(-2deg);background:var(--merah);color:#fff;border:3px solid #6d1d12;border-radius:12px;box-shadow:0 4px 0 #6d1d12;padding:5px 12px 6px;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
-.ganggu .plang b{display:block;font:400 21px/1.1 "Lilita One",Nunito,sans-serif}
-.orang{bottom:0;width:32%;height:55%}
+.ganggu .si{left:63%;bottom:42%;width:31%;height:31%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:auto;filter:drop-shadow(0 3px 2px #0005)}
+.ganggu .debu{bottom:39%;width:17%;opacity:0}.ganggu .debu.a{left:56%}.ganggu .debu.b{left:84%}
+.ganggu .plang{left:50%;top:72%;transform:translateX(-50%);background:var(--kertas);color:var(--redup);border:2.5px solid var(--kayu);border-radius:12px;box-shadow:0 3px 0 var(--kayu);padding:3px 10px 4px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto}
+.ganggu .plang b{display:block;color:var(--merah);font:400 16px/1.1 "Lilita One",Nunito,sans-serif}
+.orang{bottom:0;width:32%;height:57%}
 .orang.s{left:-1%}.orang.i{right:-1%}
 .orang .awan{position:absolute;bottom:0;left:0;width:100%}
 .orang .badan{position:absolute;bottom:17%;left:50%;height:86%;transform:translateX(-50%)}
@@ -67,14 +69,15 @@ img{max-width:100%;display:block}
 }
 .harta{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center}
 .harta>img{grid-row:span 2;width:64px}
-.harta .besar{font-size:30px}
-.bar{height:22px;border-radius:12px;background:#d9b98a;border:3px solid var(--kayu);overflow:hidden;margin:12px 0 6px}
-.bar i{display:block;height:100%;background:var(--emas);border-radius:6px;transition:width .6s}
+.harta .besar{font-size:min(36px,8.6vw);overflow-wrap:anywhere}
+.bar{height:22px;border-radius:12px;background:#e3c795;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:var(--emas);border-radius:12px;transition:width .6s}
 .kecil{font-size:14px;color:var(--redup)}
-.tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:14px;border-top:2px dashed #d9b98a}
+.tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tiga span{font-size:14px;color:var(--redup);display:block}
 .tiga b{font-size:16px;font-weight:800}
 .misi,.baris{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:2px solid #f0d8a5;background:none;text-align:left}
+.panel>h2+.misi{padding-top:2px}
 .misi:last-child,.baris:last-child{border-bottom:0;padding-bottom:0}
 .misi>img,.baris>img{width:42px;height:42px;object-fit:contain;flex:none}
 .misi div,.baris div{flex:1}
@@ -90,9 +93,9 @@ img{max-width:100%;display:block}
 .btn.bahaya{background:var(--merah);box-shadow:0 5px 0 #86230f;font-size:17px}
 .btn:disabled{opacity:.6}
 .penuh{width:100%}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--kayu);padding:6px max(8px,calc(50vw - 232px)) calc(6px + var(--bawah));display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;box-shadow:0 -4px 0 #351d0b}
-nav button{background:none;border:0;color:#f3dcb4;font-size:14px;padding:4px 0;min-height:60px;border-radius:12px}
-nav img{width:36px;height:36px;object-fit:contain;margin:0 auto 3px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--kayu);padding:5px max(8px,calc(50vw - 232px)) max(6px,calc(var(--bawah) - 14px));display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;box-shadow:0 -4px 0 #351d0b}
+nav button{background:none;border:0;color:#f3dcb4;font-size:14px;padding:3px 0;min-height:54px;border-radius:12px}
+nav img{width:32px;height:32px;object-fit:contain;margin:0 auto 2px}
 nav [aria-current]{background:#7b4c28;color:#fff}
 nav .catat{color:#fff;font-size:16px}
 nav .catat img{width:72px;height:72px;margin-top:-36px}
@@ -153,17 +156,18 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .kartu.kunci .foto img,.kartu.kunci .pasang img{filter:brightness(.72) saturate(.35)}
 .kartu.kini{background:#e9f6cf}
 .gembok{position:absolute;right:4px;top:4px;width:40px!important;height:40px!important;filter:none!important}
-.kabar{position:fixed;z-index:20;left:50%;bottom:calc(108px + var(--bawah));transform:translateX(-50%);width:min(100vw - 32px,440px);background:var(--tinta);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+/* Garis bawah penanda layar iPhone tetap punya ruang sendiri di bawah tulisan menu. */
+.kabar{position:fixed;z-index:20;left:50%;bottom:calc(96px + var(--bawah));transform:translateX(-50%);width:min(100vw - 32px,440px);background:var(--tinta);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
 .kabar button{background:none;border:0;color:var(--emas);font-weight:800;min-height:32px;flex:none}
 /* Kalimat penyemangat: balon obrolan kecil di antara kedua karakter, ekornya menunjuk ke yang bicara. */
 .dunia>.balon{z-index:3;left:50%;top:60%;width:39%;transform:translateX(-50%);border:2.5px solid var(--kayu);border-radius:16px;background:#fff;color:var(--tinta);padding:6px 8px 7px;font-size:13px;font-weight:800;line-height:1.22;text-align:center;text-wrap:balance;overflow-wrap:break-word}
-.dunia:has(.ganggu)>.balon{top:72.5%}@media(max-width:359px){.dunia>.balon{font-size:10.5px}}
+.dunia:has(.ganggu)>.balon{top:74%}@media(max-width:359px){.dunia>.balon{font-size:10.5px}}
 .balon::before,.balon::after{content:"";position:absolute;top:10px;border:solid transparent}
 .balon::before{border-width:7px 13px 7px 0;border-right-color:var(--kayu);left:-13px}.balon::after{border-width:4.5px 9px 4.5px 0;border-right-color:#fff;left:-8px;top:12.5px}
 .balon.i::before{border-width:7px 0 7px 13px;border-left-color:var(--kayu);left:auto;right:-13px}.balon.i::after{border-width:4.5px 0 4.5px 9px;border-left-color:#fff;left:auto;right:-8px}
 /* rapor */
 .tigabintang{display:flex;justify-content:center;gap:10px;margin:24px 0 12px}.tigabintang img{width:76px;height:76px;object-fit:contain}.tigabintang img:nth-child(2){transform:translateY(-8px) scale(1.15)}.tigabintang .padam{filter:grayscale(1);opacity:.35}
-.atas+#sinkron+.panel{margin:14px 0 4px}
+.atas+#sinkron+.panel{margin:12px 0 4px}
 /* rencana dan hadiah */
 .energi{border:0;background:none;padding:0;width:100%;text-align:left;display:block}.energi+.energi{margin-top:16px;padding-top:14px;border-top:2px dashed #d9b98a}
 .energi .kepala,.sisi{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin:0}.energi .kepala>img,.sisi>img{width:46px;height:46px;object-fit:contain;flex:none}.energi .kepala div,.sisi>div{flex:1;min-width:0}.energi b,.sisi b{display:block;font-weight:800;overflow-wrap:anywhere}
@@ -171,7 +175,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .misi .btn{flex:none;min-height:44px;font-size:16px;padding:4px 14px;border-radius:12px}
 .misi .isi{border:0;background:none;padding:0;text-align:left;flex:1;min-width:0}
 .kat button .c{display:block}
-.baju{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.baju>div{border:3px solid #d9b98a;background:#fffaf0;border-radius:16px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.baju{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.baju>div{border:3px solid transparent;background:#fffaf0;border-radius:16px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .baju>div>img{height:92px;width:100%;object-fit:contain}.baju .tutupan>img{filter:brightness(0);opacity:.28}.baju b{font-weight:800}.baju .btn{min-height:44px;font-size:16px;padding:4px 14px;margin-top:auto}
 #pesta .hadiah{width:min(60vw,240px);height:auto;margin:auto}
 /* hutang dan suara */
@@ -212,8 +216,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=ab6af92d"></script>
-<script>window.VERSI="ab6af92d";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=ab6af92d`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=b97ab0dd"></script>
+<script>window.VERSI="b97ab0dd";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=b97ab0dd`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -488,10 +492,10 @@ rumah(){
   <div id="sinkron"></div>${raporBaru()?`<section class="panel"><div class="misi">${img('bintang')}<div><b>Babak ${bulanSaja(raporBaru())} tamat!</b><span class="kecil">Lihat hasil perjuangan ${S.solo?'kamu':'kalian'}</span></div><button class="btn" data-rapor="${raporBaru()}">Buka</button></div></section>`:''}${dunia(l,pengganggu())}
   <section class="panel"><div class="harta">${img('peti')}<span class="kecil">${S.solo?"Tabungan kamu":"Tabungan berdua"}</span><span class="besar">${rp(n)}</span></div>
   <div class="bar" role="progressbar" aria-label="Menuju level berikutnya" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
-  <p class="kecil">${akhir?`Level tertinggi tercapai. Istana ini milik ${S.solo?'kamu':'kalian'}!`:`Kurang <b>${rp(b-n)}</b> lagi untuk naik ke ${LEVEL[l+1][0]}`}</p>
-  <div class="tiga"><div><span>Isi dompet</span><b class="${dompet()<0?'min':''}">${singkat(dompet())}</b></div><div><span>Masuk bulan ini</span><b class="plus">${singkat(msk)}</b></div><div><span>Keluar bulan ini</span><b class="min">${singkat(klr)}</b></div></div></section>
-  ${panelRencana()}${panelHutang()}
+  <p class="kecil">${akhir?`Level tertinggi tercapai. Istana ini milik ${S.solo?'kamu':'kalian'}!`:`Kurang <b>${rp(b-n)}</b> lagi ke ${LEVEL[l+1][0]}`}</p></section>
   <section class="panel"><h2>Misi${r>1?` · kamu ${r} hari beruntun`:''}</h2>${misi.map(m=>`<div class="misi ${m[0]?'':'belum'}">${img(m[1])}<div><b>${m[2]}</b><span class="kecil">${esc(m[3])}</span></div>${m[0]?`<img src="${A.centang}" alt="Selesai" style="width:32px;height:32px">`:''}</div>`).join('')}${hadiahBerikut()}</section>
+  <section class="panel"><div class="tiga"><div><span>Isi dompet</span><b class="${dompet()<0?'min':''}">${singkat(dompet())}</b></div><div><span>Masuk bulan ini</span><b class="plus">${singkat(msk)}</b></div><div><span>Keluar bulan ini</span><b class="min">${singkat(klr)}</b></div></div></section>
+  ${panelRencana()}${panelHutang()}
   <section class="panel"><h2>Catatan terbaru</h2>${S.tx.length?urut(S.tx).slice(0,5).map(barisTx).join(''):kosong('Belum ada catatan. Tekan tombol koin untuk mulai.')}</section>
   ${NYATA?'':'<p class="sinkron">Versi coba dengan data contoh, tersimpan di perangkat ini saja</p>'}`},
 catatan(){
