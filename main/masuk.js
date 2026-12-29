@@ -33,7 +33,10 @@
   };
   const buang = () => { tulis('token', ''); tulis('habis', ''); };
   window.MASUK = {
-    mulai: () => pergi({}),
+    /* Tanpa akun sebelumnya di HP ini (pertama kali atau sesudah logout), pengguna memilih akunnya sendiri. */
+    mulai: () => pergi(baca('lama') ? {} : { prompt: 'select_account' }),
+    /* Pekerja dihentikan dulu supaya tidak menulis akun lama lagi. Izin Google dan isi spreadsheet tidak disentuh. */
+    keluar: () => { if (w) w.terminate(); for (const k of ['token', 'habis', 'email', 'lama', 'buku', 'state']) tulis(k, ''); location.replace(SINI); },
     akunLain: () => { buang(); tulis('email', ''); tulis('lama', ''); tulis('buku', ''); pergi({ prompt: 'select_account' }); },
     pilih: id => pergi({ prompt: 'consent', trigger_onepick: 'true', file_ids: id }),
     selesaiGabung: () => tulis('gabung', ''),
@@ -42,7 +45,7 @@
   let w, no = 0; const tunggu = new Map();
   const pekerja = () => {
     if (w) return w;
-    w = new Worker('kerja.js?v=45c86da6');
+    w = new Worker('kerja.js?v=0f6835d8');
     w.onmessage = e => {
       const d = e.data;
       if (d.ingat) { if (d.ingat === 'email') tulis('lama', d.nilai); return tulis(d.ingat, d.nilai); }

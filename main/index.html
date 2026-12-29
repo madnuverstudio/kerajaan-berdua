@@ -244,8 +244,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=45c86da6"></script>
-<script>window.VERSI="45c86da6";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=45c86da6`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=0f6835d8"></script>
+<script>window.VERSI="0f6835d8";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=0f6835d8`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -817,6 +817,12 @@ const Ingat={
     if(ambilSimpan('lapor','')===k||!S.tx.some(t=>t.siapa===S.peran&&(t.tanggal===h||t.pada&&tgl(new Date(t.pada))===h)))return;
     if(!await Ingat.nyala())return;
     try{await Ingat.minta('/catat',{});simpan('lapor',k)}catch(e){/* dicoba lagi saat data dimuat berikutnya */}},
+  /* Saat logout: HP ini tidak boleh lagi menerima pengingat milik akun yang keluar, walaupun layanan pengingat sedang tidak bisa dihubungi. */
+  async cabut(){
+    if(!Ingat.bisa())return;
+    const l=await Ingat.langganan().catch(()=>null);if(!l)return;
+    await Promise.allSettled([Ingat.minta('/langganan',{alamat:l.endpoint,nyala:false}),l.unsubscribe()]);
+    const r=await navigator.serviceWorker.getRegistration();if(r)await r.unregister().catch(()=>{})},
   async tampil(){
     const e=$('#ingat');if(!e)return;
     if(!Ingat.bisa()){e.innerHTML='<p class="kecil">Buka aplikasi dari ikon di layar utama HP. Di iPhone, perlu iOS 16.4 atau lebih baru.</p>';return}
@@ -846,6 +852,18 @@ const Ingat={
 };
 
 /* ---------- Pengaturan dan akun ---------- */
+const kotakLogout=()=>`<p class="label">Akun di HP ini</p><p class="kecil">Login sebagai ${esc(S.email)}</p><button type="button" class="btn polos penuh" style="margin-top:8px" data-keluar="tanya">Logout</button>`;
+async function logout(b){
+  const k=$('#akun');
+  if(b.dataset.keluar==='batal'){k.innerHTML=kotakLogout();return}
+  if(b.dataset.keluar==='tanya'){
+    const nyala=Ingat.ada()&&await Ingat.nyala();
+    k.innerHTML=`<p class="label">Logout dari HP ini?</p><p class="kecil">Catatan di spreadsheet tetap aman.${antre.length?` Ada ${antre.length} catatan yang belum terkirim. Catatan itu tetap disimpan di HP ini dan terkirim setelah kamu login lagi dengan akun yang sama.`:''}${nyala?' Pengingat jam 9 malam di HP ini ikut mati, jadi nyalakan lagi setelah login.':''}</p><button type="button" class="btn bahaya penuh" style="margin-top:10px" data-keluar="ya">Ya, logout</button><button type="button" class="btn polos penuh" style="margin-top:14px" data-keluar="batal">Batal</button>`;
+    k.lastElementChild.scrollIntoView({block:'end'});return}
+  for(const x of k.querySelectorAll('button'))x.disabled=true;b.textContent='Keluar...';if(tundaHapus)tundaHapus();
+  if(Ingat.ada())await Promise.race([Ingat.cabut(),new Promise(r=>setTimeout(r,5000))]);
+  simpan('lapor','');simpan('level',1);MASUK.keluar();
+}
 function bukaAtur(){
   const dia=S.peran==='suami'?'istri':'suami';
   $('#atur').innerHTML=`<form id="isiAtur" novalidate><div class="judul"><h2>Pengaturan</h2><button type="button" class="tutup" data-tutup aria-label="Tutup">${img('silang')}</button></div>
@@ -859,7 +877,8 @@ function bukaAtur(){
   <p class="label">Suara di HP ini</p><div class="saklar">${[['musik','Musik latar'],['efek','Efek suara']].map(x=>`<button type="button" data-suara="${x[0]}" aria-pressed="${Bunyi.atur[x[0]]}">${x[1]}: ${Bunyi.atur[x[0]]?'nyala':'mati'}</button>`).join('')}</div>
   ${Ingat.ada()?'<p class="label">Pengingat di HP ini</p><div id="ingat"></div>':''}
   <p class="salah" id="salahAtur" role="alert"></p><button class="btn penuh">Simpan</button>
-  ${NYATA?`<a class="btn polos penuh" style="margin-top:14px" href="${esc(S.url)}" target="_blank" rel="noopener">Buka spreadsheet</a>`:'<button type="button" class="btn polos penuh" style="margin-top:14px" data-ulang>Kembalikan data contoh</button>'}</form>`;
+  ${NYATA?`<a class="btn polos penuh" style="margin-top:14px" href="${esc(S.url)}" target="_blank" rel="noopener">Buka spreadsheet</a>`:'<button type="button" class="btn polos penuh" style="margin-top:14px" data-ulang>Kembalikan data contoh</button>'}
+  ${window.MASUK?`<div id="akun">${kotakLogout()}</div>`:''}</form>`;
   bukaDialog($('#atur'));Ingat.tampil();
 }
 async function simpanAtur(b){
@@ -918,13 +937,14 @@ async function gabung(ganti){
   try{const r=await panggil('gabung',{id:GABUNG,ganti});if(r.status!=='siap')return gerbang(r);sudahGabung=true;if(window.MASUK)MASUK.selesaiGabung();pakai(r);gambar();kuras()}catch(e){gagal(e)}
 }
 let sudahGabung=false;
+const gantiAkun=()=>window.MASUK?'<button type="button" class="btn polos penuh" style="margin-top:14px" data-akunlain>Ganti akun Google</button>':'';
 function gerbang(r){
-  if(r.status==='masuk')return muka(`<h2>${GABUNG?'Kamu diundang':'Selamat datang'}</h2><p>${GABUNG?'Pasangan kamu mengajak mencatat keuangan bersama. Masuk dengan akun Google yang diundang.':'Masuk dengan akun Google. Catatan disimpan di spreadsheet di Google Drive kamu sendiri.'}</p><p class="salah" role="alert">${r.salah?'Login belum berhasil. Coba lagi.':''}</p><button class="btn penuh" data-masuk>Masuk dengan Google</button>`);
+  if(r.status==='masuk')return muka(`<h2>${GABUNG?'Kamu diundang':'Kerajaan Berdua'}</h2><p>${GABUNG?'Pasangan kamu mengajak mencatat keuangan bersama. Login dengan akun Google yang diundang.':'Login dengan akun Google untuk membuka catatan kamu. Catatan disimpan di spreadsheet di Google Drive kamu sendiri.'}</p><p class="salah" role="alert">${r.salah?'Login belum berhasil. Coba lagi.':''}</p><button class="btn penuh" data-masuk>Login dengan Google</button>`);
   if(r.status==='izin')return muka(`<h2>Satu izin lagi</h2><p>Aplikasi perlu izin Google Drive untuk membuat spreadsheet catatan kamu. Aplikasi hanya bisa membuka berkas yang dibuat atau kamu pilih di sini.</p><p>Di layar Google, <b>centang kotak Google Drive</b>, lalu tekan Lanjutkan.</p>${/^https:\/\//.test(r.url)?`<a class="btn penuh" style="margin-top:16px" target="_blank" rel="noopener" href="${esc(r.url)}">Beri izin</a>`:''}<button class="btn polos penuh" style="margin-top:14px" data-muat>Sudah, buka aplikasi</button>`);
-  if(r.status==='perluPilih')muka(`<h2>Gabung ke kerajaan</h2><p>Kamu masuk sebagai ${esc(r.email)}.</p><p>Tekan tombol di bawah, lalu pilih spreadsheet <b>Kerajaan Berdua: catatan keuangan</b>. Aplikasi hanya bisa membuka berkas itu.</p><p class="salah" id="salahGabung" role="alert"></p><button class="btn penuh" data-pilih>Pilih spreadsheet</button>`);
+  if(r.status==='perluPilih')muka(`<h2>Gabung ke kerajaan</h2><p>Kamu masuk sebagai ${esc(r.email)}.</p><p>Tekan tombol di bawah, lalu pilih spreadsheet <b>Kerajaan Berdua: catatan keuangan</b>. Aplikasi hanya bisa membuka berkas itu.</p><p class="salah" id="salahGabung" role="alert"></p><button class="btn penuh" data-pilih>Pilih spreadsheet</button>${gantiAkun()}`);
   else if(r.status==='sudahPunya')muka(`<h2>Pindah kerajaan?</h2><p>Akun ini sudah punya catatan sendiri. Kalau bergabung, aplikasi akan membuka catatan pasangan. Spreadsheet lama kamu tetap ada di Google Drive.</p><button class="btn penuh" style="margin-top:16px" data-gabung>Gabung dengan pasangan</button><button class="btn polos penuh" style="margin-top:14px" data-tetap>Tetap di catatan saya</button>`);
   else if(r.status==='hilang')muka(`<h2>Spreadsheet tidak ditemukan</h2><p>Spreadsheet catatan kamu sudah dihapus atau aksesnya dicabut. Kalau masih ada di Sampah Google Drive, pulihkan dulu lalu coba lagi.</p><button class="btn penuh" style="margin-top:16px" data-muat>Coba lagi</button><button class="btn polos penuh" style="margin-top:14px" data-baru="${esc(r.email)}">Mulai catatan baru</button>`);
-  else if(r.status==='perluSetup')muka(`<form id="siap" novalidate><h2>Mulai petualangan</h2><p class="kecil">Masuk sebagai ${esc(r.email)}. Spreadsheet baru akan dibuat di Google Drive kamu.</p><label for="mode">Main dengan siapa</label><select id="mode"><option value="solo">Sendiri dulu</option><option value="berdua">Berdua dengan pasangan</option></select><label for="saya">Karakter saya</label><select id="saya"><option value="suami">Pria</option><option value="istri">Wanita</option></select><label for="nSaya">Nama panggilan saya</label><input id="nSaya" maxlength="24"><div id="bagianDia" hidden><label for="nDia">Nama panggilan pasangan</label><input id="nDia" maxlength="24"><label for="eDia">Email Google pasangan</label><input id="eDia" type="email" autocomplete="off" placeholder="nama@gmail.com"></div><p class="kecil" id="infoMode" style="margin-top:8px">${INFO.solo}</p><p class="salah" id="salahSiap" role="alert"></p><button class="btn penuh">Mulai</button></form>`);
+  else if(r.status==='perluSetup')muka(`<form id="siap" novalidate><h2>Mulai petualangan</h2><p class="kecil">Masuk sebagai ${esc(r.email)}. Spreadsheet baru akan dibuat di Google Drive kamu.</p><label for="mode">Main dengan siapa</label><select id="mode"><option value="solo">Sendiri dulu</option><option value="berdua">Berdua dengan pasangan</option></select><label for="saya">Karakter saya</label><select id="saya"><option value="suami">Pria</option><option value="istri">Wanita</option></select><label for="nSaya">Nama panggilan saya</label><input id="nSaya" maxlength="24"><div id="bagianDia" hidden><label for="nDia">Nama panggilan pasangan</label><input id="nDia" maxlength="24"><label for="eDia">Email Google pasangan</label><input id="eDia" type="email" autocomplete="off" placeholder="nama@gmail.com"></div><p class="kecil" id="infoMode" style="margin-top:8px">${INFO.solo}</p><p class="salah" id="salahSiap" role="alert"></p><button class="btn penuh">Mulai</button>${gantiAkun()}</form>`);
   else if(r.status==='ditolak')muka(`<h2>Gerbang ini terkunci</h2><p>Akun ${esc(r.email)} tidak terdaftar. Undangan ini untuk akun Google lain. Masuk dengan akun yang diundang, atau minta pasangan mengganti emailnya di Pengaturan.</p>${window.MASUK?'<button class="btn penuh" style="margin-top:16px" data-akunlain>Ganti akun Google</button>':''}`);
 }
 function gagal(e){muka(`<h2>Belum tersambung</h2><p>${esc(e&&e.message||'Periksa koneksi internet kamu.')}</p><button class="btn penuh" style="margin-top:16px" data-muat>Coba lagi</button>`)}
@@ -942,6 +962,7 @@ document.addEventListener('click',e=>{
   else if('tutup'in d)b.closest('dialog').close();
   else if('kirim'in d)kuras();
   else if('masuk'in d)MASUK.mulai();
+  else if(d.keluar)logout(b);
   else if('akunlain'in d)MASUK.akunLain();
   else if('muat'in d)mulai();
   else if('pilih'in d)pilihBerkas(b);
