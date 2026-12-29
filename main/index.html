@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>Kerajaan Berdua</title>
 <meta name="claude:search" content="Aplikasi catatan keuangan rumah tangga untuk suami dan istri dengan tampilan game. Pemasukan, pengeluaran, dan tabungan dicatat, lalu rumah dan kostum karakter naik dari level 1 sampai 8 mengikuti jumlah tabungan. Bergambar pulau terbang di langit biru. Household budget tracker, gamified savings app.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
 :root{color-scheme:light;--kayu:#5a3519;--kertas:#fff4d8;--kertas2:#f6dfae;--tinta:#3f2412;--redup:#7a5734;--hijau:#4f9a2c;--hijau2:#35711a;--emas:#ffc83d;--merah:#c8402b;--langit:#4fb3cf;--atas:env(safe-area-inset-top,0px);--bawah:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+/* Hanya boleh digeser, tidak bisa diperbesar dengan cubitan atau ketuk dua kali. */
+*{touch-action:pan-x pan-y}
 body{margin:0;background:var(--langit);color:var(--tinta);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.besar,nav button,.btn{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
 h2{font-size:21px;margin:0 0 10px}
@@ -184,8 +186,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=a0c9424c"></script>
-<script>window.VERSI="a0c9424c";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=a0c9424c`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=fc3b1918"></script>
+<script>window.VERSI="fc3b1918";const GABUNG=window.__gabung,A=Object.fromEntries(["api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "koin", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=fc3b1918`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -584,6 +586,9 @@ document.addEventListener('click',e=>{
 });
 for(const[j,f]of[['pointerover',b=>b.dataset.bulan],['pointerout',()=>S.bulan],['focusin',b=>b.dataset.bulan]])document.addEventListener(j,e=>{const b=e.target.closest&&e.target.closest('.plot button');if(b)bacaan(f(b))});
 let lebar=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lebar){lebar=innerWidth;gambarGrafik()}});
+/* iPhone bisa mengabaikan aturan zoom di meta viewport, jadi cubitan dua jari juga dihentikan di sini. */
+for(const j of['gesturestart','gesturechange'])document.addEventListener(j,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('input',e=>{
   const i=e.target;
   if(i.id==='ket')tandaiLangganan();
