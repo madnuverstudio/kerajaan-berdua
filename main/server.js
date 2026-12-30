@@ -15,7 +15,10 @@ const JENIS = { masuk: 'Pemasukan', keluar: 'Pengeluaran', tabung: 'Menabung', a
 const TARGET_AWAL = [0, 500000, 2000000, 5000000, 15000000, 50000000, 150000000, 500000000];
 const NAMA_LEVEL = ['Tenda Tambal', 'Gubuk Bambu', 'Pondok Kayu', 'Rumah Bata', 'Rumah Modern', 'Vila Tepi Kolam', 'Kastil Biru', 'Istana Emas'];
 const KOLOM_HUTANG = ['Tanggal', 'Siapa', 'Kepada', 'Jumlah', 'Jatuh tempo', 'Keterangan', 'Sisa', 'ID'];
-const ID_TAB = { Catatan: 101, Level: 102, Ringkasan: 103, _app: 104, Hutang: 105, Rencana: 106 };
+const ID_TAB = { Catatan: 101, Level: 102, Ringkasan: 103, _app: 104, Hutang: 105, Rencana: 106, Bukti: 107 };
+/* Foto bukti pembayaran ada di Google Drive orang yang mengunggah. Tab ini mencatat fotonya milik catatan mana,
+   dengan gambar kecil supaya pasangan bisa langsung melihatnya di aplikasi. */
+const KOLOM_BUKTI = ['Diunggah pada', 'Siapa', 'Untuk', 'Keterangan', 'Jumlah', 'Foto', 'Berkas', 'ID', 'Gambar kecil'];
 /* Batas belanja, tagihan rutin, target impian, dan aksesoris yang dipakai. Satu baris satu rencana. */
 const KOLOM_RENCANA = ['Jenis', 'Nama', 'Untuk', 'Jumlah', 'Mulai atau target', 'Tanggal tiap bulan', 'Catatan', 'ID'];
 const RENCANA = { batas: 'Batas belanja', tagihan: 'Tagihan rutin', target: 'Target impian', aksesoris: 'Aksesoris' };
@@ -69,7 +72,7 @@ function api(aksi, data) {
     if (aksi === 'muat' || aksi === 'siapkan') return ok_(muat_(k));
     const kerja = (/^htg-/.test(data.id || '') ? { tambah: tambahHutang_, ubah: ubahHutang_, hapus: hapusHutang_ }
       : /^rcn-/.test(data.id || '') ? { tambah: tambahRencana_, ubah: ubahRencana_, hapus: hapusRencana_ }
-      : { tambah: tambah_, ubah: ubah_, hapus: hapus_, atur: atur_ })[aksi];
+      : { tambah: tambah_, ubah: ubah_, hapus: hapus_, atur: atur_, bukti: bukti_, lihatBukti: lihatBukti_, hapusBukti: hapusBukti_ })[aksi];
     if (!kerja) throw new Error('Permintaan tidak dikenal.');
     return ok_(kerja(k, data));
   } catch (e) {
@@ -85,7 +88,8 @@ function takAda_(e) {
 
 function pesan_(e) {
   const s = String(e && e.message || e);
-  if (/Unable to parse range/i.test(s)) return 'Nama tab di spreadsheet berubah. Kembalikan nama tab Catatan, Hutang, Rencana, Level, dan Ringkasan.';
+  if (/storage quota|storageQuota/i.test(s)) return 'Google Drive kamu penuh, jadi foto bukti belum bisa disimpan.';
+  if (/Unable to parse range/i.test(s)) return 'Nama tab di spreadsheet berubah. Kembalikan nama tab Catatan, Hutang, Rencana, Bukti, Level, dan Ringkasan.';
   if (/quota|rate limit/i.test(s)) return 'Google sedang ramai. Coba lagi sebentar.';
   if (/lock/i.test(s)) return 'Pasangan kamu sedang menyimpan. Coba lagi sebentar.';
   return s;
@@ -197,7 +201,7 @@ function kunciPicker_() {
 }
 
 function atur_(k, d) {
-  return kunci_(LockService.getScriptLock(), function () {
+  const h = kunci_(LockService.getScriptLock(), function () {
     const p = baca_(k.id).app, dia = lawan_(k.peran);
     ['suami', 'istri'].forEach(function (r) { if (d[r]) p[r].nama = nama_(d[r], p[r].nama); });
     if (d.emailPasangan) {
@@ -206,32 +210,36 @@ function atur_(k, d) {
       if (baru !== p[dia].email) undang_(k.id, p, dia, baru);
     }
     simpanApp_(k.id, p);
+    k.isi.app = p;
     return muat_({ id: k.id, isi: baca_(k.id), peran: k.peran, email: k.email });
   });
+  /* Folder foto mengikuti pasangan yang baru. Kalau gagal, dicoba lagi saat foto berikutnya diunggah. */
+  if (d.emailPasangan) try { folderBukti_(k, false); } catch (e) { /* pengaturan sudah tersimpan */ }
+  return h;
 }
 
 /* ---------- Spreadsheet ---------- */
 
 function baca_(id) {
-  /* Spreadsheet dari versi lama belum punya tab Hutang atau Rencana. */
-  for (let sisa = 2; ; sisa--) {
+  /* Spreadsheet dari versi lama belum punya tab Hutang, Rencana, atau Bukti. */
+  for (let sisa = 3; ; sisa--) {
     try { return bacaTab_(id); } catch (e) {
-      const m = /Unable to parse range: '?(Hutang|Rencana)/i.exec(String(e && e.message || e));
+      const m = /Unable to parse range: '?(Hutang|Rencana|Bukti)/i.exec(String(e && e.message || e));
       if (!m || !sisa) throw e;
-      try { (/hutang/i.test(m[1]) ? siapkanHutang_ : siapkanRencana_)(id); } catch (x) { /* Mungkin pasangan baru saja membuatnya. Kalau tidak, pembacaan berikutnya gagal lagi. */ if (/SESI_HABIS|SAMBUNGAN/.test(String(x && x.message || x))) throw x; }
+      try { ({ hutang: siapkanHutang_, rencana: siapkanRencana_, bukti: siapkanBukti_ })[m[1].toLowerCase()](id); } catch (x) { /* Mungkin pasangan baru saja membuatnya. Kalau tidak, pembacaan berikutnya gagal lagi. */ if (/SESI_HABIS|SAMBUNGAN/.test(String(x && x.message || x))) throw x; }
     }
   }
 }
 
 function bacaTab_(id) {
   const v = Sheets.Spreadsheets.Values.batchGet(id, {
-    ranges: ['Catatan!A2:H', 'Level!C2:C9', '_app!A1', 'Hutang!A2:H', 'Rencana!A2:H'],
+    ranges: ['Catatan!A2:H', 'Level!C2:C9', '_app!A1', 'Hutang!A2:H', 'Rencana!A2:H', 'Bukti!A2:H'],
     valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER'
   }).valueRanges.map(function (r) { return r.values || []; });
   let app;
   try { app = JSON.parse(v[2][0][0]); } catch (e) { /* diperiksa di bawah */ }
   if (!app || !app.suami || !app.istri) throw new Error('Spreadsheet ini bukan buatan Kerajaan Berdua, atau tab _app terhapus.');
-  return { baris: v[0], target: v[1], app: app, hutang: v[3], rencana: v[4] };
+  return { baris: v[0], target: v[1], app: app, hutang: v[3], rencana: v[4], bukti: v[5] };
 }
 
 function tulis_(id, rentang, nilai) {
@@ -264,6 +272,7 @@ function buatBuku_(p) {
     Sheets.Spreadsheets.batchUpdate({ requests: rupa_() }, id);
     siapkanHutang_(id);
     siapkanRencana_(id);
+    siapkanBukti_(id);
   } catch (e) {
     try { Drive.Files.update({ trashed: true }, id); } catch (x) { /* biarkan, kesalahan asli lebih penting */ }
     throw e;
@@ -290,6 +299,13 @@ function siapkanRencana_(id) {
     { addSheet: { properties: { sheetId: ID_TAB.Rencana, title: 'Rencana', index: 2, gridProperties: { rowCount: 500, columnCount: 8, frozenRowCount: 1 } } } }
   ].concat(rupa_('Rencana')) }, id);
   tulis_(id, 'Rencana!A1:H2', [KOLOM_RENCANA, [RENCANA.batas, 'Makan dan Dapur', 'Makan, Dapur', BATAS_AWAL, '', '', '', 'rcn-batas-awal']]);
+}
+
+function siapkanBukti_(id) {
+  Sheets.Spreadsheets.batchUpdate({ requests: [
+    { addSheet: { properties: { sheetId: ID_TAB.Bukti, title: 'Bukti', index: 3, gridProperties: { rowCount: 1000, columnCount: 9, frozenRowCount: 1 } } } }
+  ].concat(rupa_('Bukti')) }, id);
+  tulis_(id, 'Bukti!A1:I1', [KOLOM_BUKTI]);
 }
 
 function rumus_(id, rentang, nilai) {
@@ -341,6 +357,11 @@ function rupa_(tab) {
     kepala('Rencana', 0, 8),
     angka(kotak('Rencana', 1, 0, 3, 4), 'NUMBER', '#,##0'), angka(kotak('Rencana', 1, 0, 4, 5), 'DATE', 'dd/mm/yyyy'),
     lebar('Rencana', 0, 130), lebar('Rencana', 1, 200), lebar('Rencana', 2, 180), lebar('Rencana', 4, 140), lebar('Rencana', 5, 150), lebar('Rencana', 7, 0, true)
+  ];
+  if (tab === 'Bukti') return [
+    kepala('Bukti', 0, 9),
+    angka(kotak('Bukti', 1, 0, 0, 1), 'DATE_TIME', 'dd/mm/yyyy hh:mm'), angka(kotak('Bukti', 1, 0, 4, 5), 'NUMBER', '#,##0'),
+    lebar('Bukti', 0, 140), lebar('Bukti', 2, 130), lebar('Bukti', 3, 200), lebar('Bukti', 5, 320), lebar('Bukti', 6, 0, true), lebar('Bukti', 7, 0, true), lebar('Bukti', 8, 0, true)
   ];
   if (tab) return [
     kepala('Hutang', 0, 8),
@@ -428,7 +449,76 @@ function ubah_(k, d) {
 
 function hapus_(k, d) {
   return kunci_(LockService.getScriptLock(), function () {
-    hapusBaris_(k.id, 'Catatan', cariBaris_(baca_(k.id).baris, d.id));
+    const isi = baca_(k.id);
+    hapusBaris_(k.id, 'Catatan', cariBaris_(isi.baris, d.id));
+    lepasBukti_(k.id, isi.bukti, d.id);
+    return { id: d.id };
+  });
+}
+
+/* ---------- Foto bukti pembayaran ---------- */
+
+/** Folder foto di Drive pengunggah, dibagikan hanya untuk dilihat ke pasangan yang terdaftar sekarang. */
+function folderBukti_(k, buat) {
+  const cari = "mimeType='application/vnd.google-apps.folder' and trashed=false and appProperties has { key='kerajaan' and value='" + k.id + "' }";
+  let f = (Drive.Files.list({ q: cari, fields: 'files(id,appProperties)', orderBy: 'createdTime' }).files || [])[0];
+  if (!f) {
+    if (!buat) return '';
+    f = Drive.Files.create({ name: 'Kerajaan Berdua: bukti pembayaran', mimeType: 'application/vnd.google-apps.folder', appProperties: { kerajaan: k.id } });
+  }
+  const ap = f.appProperties || {}, dia = k.isi.app[lawan_(k.peran)].email || '';
+  if ((ap.untuk || '') !== dia) {
+    try {
+      const izin = dia ? Drive.Permissions.create({ type: 'user', role: 'reader', emailAddress: dia }, f.id, { sendNotificationEmail: false, fields: 'id' }).id : '';
+      if (ap.izin && ap.izin !== izin) try { Drive.Permissions.remove(f.id, ap.izin); } catch (e) { if (!takAda_(e)) throw e; }
+      Drive.Files.update({ appProperties: { untuk: dia, izin: izin } }, f.id);
+    } catch (e) { if (/SESI_HABIS|SAMBUNGAN/.test(String(e && e.message || e))) throw e; /* fotonya tetap tersimpan */ }
+  }
+  return f.id;
+}
+
+function buangBerkas_(id) {
+  /* Foto milik pasangan ada di Drive-nya sendiri, jadi hanya dia yang bisa membuangnya. */
+  if (id) try { Drive.Files.update({ trashed: true }, id); } catch (e) { if (/SESI_HABIS|SAMBUNGAN/.test(String(e && e.message || e))) throw e; }
+}
+
+function lepasBukti_(id, bukti, tx) {
+  const y = cariBaris_(bukti, tx);
+  if (!y) return;
+  hapusBaris_(id, 'Bukti', y);
+  buangBerkas_(bukti[y - 2][6]);
+}
+
+function bukti_(k, d) {
+  const gambar = /^\/9j\/[A-Za-z0-9+\/]+=*$/, nama = 'bukti-' + d.kode + '.jpg';
+  if (!/^[a-z0-9]{8,40}$/.test(d.kode || '') || !gambar.test(d.foto || '') || !gambar.test(d.kecil || '') || d.kecil.length > 45000 || d.foto.length > 8e6) throw new Error('Foto bukti tidak terbaca. Pilih fotonya lagi.');
+  if (!cariBaris_(k.isi.baris, d.id)) throw new Error('Catatan ini sudah dihapus.');
+  /* Kalau pengiriman sebelumnya terputus di tengah, fotonya mungkin sudah ada di Drive. */
+  let berkas = (Drive.Files.list({ q: "name='" + nama + "' and trashed=false", fields: 'files(id)' }).files || [])[0];
+  if (!berkas) berkas = Drive.Files.create({ name: nama, mimeType: 'image/jpeg', parents: [folderBukti_(k, true)] }, d.foto);
+  return kunci_(LockService.getScriptLock(), function () {
+    const isi = baca_(k.id);
+    if (!cariBaris_(isi.baris, d.id)) { buangBerkas_(berkas.id); throw new Error('Catatan ini sudah dihapus.'); }
+    const ada = cariBaris_(isi.bukti, d.id), y = ada || isi.bukti.length + 2;
+    function dari(kolom) { return '=IFERROR(INDEX(Catatan!' + kolom + ':' + kolom + ';MATCH(H' + y + ';Catatan!H:H;0));"")'; }
+    tulis_(k.id, 'Bukti!G' + y + ':I' + y, [[berkas.id, d.id, d.kecil]]);
+    rumus_(k.id, 'Bukti!A' + y + ':F' + y, [[(Date.now() + WIB) / HARI + AWAL_SERIAL, labelSiapa_(isi.app, k.peran), dari('D'), dari('F'), dari('E'), 'https://drive.google.com/file/d/' + berkas.id + '/view']]);
+    if (ada && isi.bukti[ada - 2][6] !== berkas.id) buangBerkas_(isi.bukti[ada - 2][6]);
+    return { id: d.id, berkas: berkas.id };
+  });
+}
+
+function lihatBukti_(k, d) {
+  const y = cariBaris_(k.isi.bukti, d.id);
+  if (!y) return { kecil: '' };
+  const r = Sheets.Spreadsheets.Values.batchGet(k.id, { ranges: ['Bukti!G' + y + ':I' + y] }).valueRanges[0].values || [[]];
+  /* Baris bisa bergeser kalau pasangan baru saja menghapus foto lain. */
+  return { kecil: r[0][1] === d.id && /^[A-Za-z0-9+\/=]+$/.test(r[0][2] || '') ? r[0][2] : '' };
+}
+
+function hapusBukti_(k, d) {
+  return kunci_(LockService.getScriptLock(), function () {
+    lepasBukti_(k.id, baca_(k.id).bukti, d.id);
     return { id: d.id };
   });
 }
@@ -518,7 +608,8 @@ function hapusBaris_(id, tab, y) {
 }
 
 function muat_(k) {
-  const p = k.isi.app, balik = {}, tx = [], idBaru = [], rumusBaru = [];
+  const p = k.isi.app, balik = {}, tx = [], idBaru = [], rumusBaru = [], foto = {};
+  k.isi.bukti.forEach(function (r) { if (r[7] && /^[\w-]{8,100}$/.test(r[6] || '')) foto[r[7]] = r[6]; });
   Object.keys(JENIS).forEach(function (j) { balik[JENIS[j].toLowerCase()] = j; });
   k.isi.baris.forEach(function (r, i) {
     const jenis = balik[String(r[2] || '').trim().toLowerCase()], jumlah = Number(r[4]);
@@ -530,6 +621,7 @@ function muat_(k) {
       siapa: peranBaris_(r[1], p), jenis: jenis, kategori: String(r[3] || ''), jumlah: jumlah, ket: String(r[5] || ''),
       pada: typeof r[6] === 'number' ? Math.round((r[6] - AWAL_SERIAL) * HARI - WIB) : 0
     });
+    if (foto[r[7]]) tx[tx.length - 1].bukti = foto[r[7]];
   });
   k.isi.hutang.forEach(function (r, i) {
     const jumlah = Number(r[3]), y = i + 2;

@@ -69,6 +69,9 @@ img{max-width:100%;display:block}
 .jatuh{animation:jatuh linear forwards}@keyframes jatuh{to{transform:translateY(115vh) rotate(500deg)}}
 .lompat{animation:lompat .7s cubic-bezier(.2,1.6,.4,1)}@keyframes lompat{from{transform:scale(.5)}}
 }
+.garis{width:22px;height:22px;flex:none}.baris .garis{width:15px;height:15px;margin-left:5px;vertical-align:-2px;color:var(--redup)}
+.bukti{border:3px solid #c39a5c;border-radius:14px;background:#fffdf6;overflow:hidden;text-align:center;margin-bottom:14px}.bukti img{display:block;width:100%;max-height:46vh;object-fit:contain}.bukti p{padding:24px 12px}
+.fotobtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0;padding:8px 12px;border-radius:16px;border:3px solid var(--kayu);background:var(--kertas2);color:var(--tinta);box-shadow:0 5px 0 #c39a5c;font:inherit;font-size:17px;position:relative;overflow:hidden}.fotobtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0;border:0}.fotobtn:focus-within{outline:3px solid var(--tinta);outline-offset:2px}
 .mata{border:0;background:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;color:#7a5230}.mata svg{width:28px;height:28px}
 .plang .mata{margin:-6px -11px -6px -4px}.plang .mata svg{width:21px;height:21px}.plang .ke{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:center}
 .harta .mata{grid-column:3;grid-row:1/3}
@@ -244,8 +247,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=70049208"></script>
-<script>window.VERSI="70049208";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=70049208`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=b4e99dd0"></script>
+<script>window.VERSI="b4e99dd0";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=b4e99dd0`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -316,6 +319,9 @@ const coba=(aksi,d)=>{
   if((D.v||0)<3){D.tx=D.tx.filter(t=>!t.id.includes('contoh')).concat(contoh());D.v=3}
   if(aksi==='tambah'&&!D.tx.some(t=>t.id===d.id))D.tx.push({siapa:D.peran,...d,pada:Date.now()});
   if(aksi==='ubah')D.tx=D.tx.map(t=>t.id===d.id?{...t,...d}:t);
+  if(aksi==='bukti'){D.tx=D.tx.map(t=>t.id===d.id?{...t,bukti:'contoh',kecil:d.kecil}:t);simpan('coba',D);cadangan=NYATA?null:D;return Promise.resolve({id:d.id,berkas:'contoh'})}
+  if(aksi==='hapusBukti')D.tx=D.tx.map(t=>t.id===d.id?{...t,bukti:'',kecil:''}:t);
+  if(aksi==='lihatBukti')return Promise.resolve({kecil:(D.tx.find(t=>t.id===d.id)||{}).kecil||''});
   if(aksi==='hapus')D.tx=D.tx.filter(t=>t.id!==d.id);
   if(aksi==='atur'){for(const r of['suami','istri'])if(d[r])D.nama[r]=d[r];if(d.peran)D.peran=d.peran;if('solo'in d)D.solo=d.solo}
   if(aksi==='ulang'){D.tx=contoh()}
@@ -324,17 +330,20 @@ const coba=(aksi,d)=>{
 let cadangan=null;
 const panggil=NYATA?jauh:coba;
 
-const terapkan=(tx,a)=>a.aksi==='tambah'?(tx.some(t=>t.id===a.data.id)?tx:[...tx,a.data]):a.aksi==='ubah'?tx.map(t=>t.id===a.data.id?{...t,...a.data}:t):tx.filter(t=>t.id!==a.data.id);
+const terapkan=(tx,a)=>a.aksi==='tambah'?(tx.some(t=>t.id===a.data.id)?tx:[...tx,a.data]):a.aksi==='ubah'?tx.map(t=>t.id===a.data.id?{...t,...a.data}:t):a.aksi==='bukti'?tx.map(t=>t.id===a.data.id?{...t,bukti:'tunggu',kecil:a.data.kecil}:t):a.aksi==='hapusBukti'?tx.map(t=>t.id===a.data.id?{...t,bukti:'',kecil:''}:t):tx.filter(t=>t.id!==a.data.id);
 const rcn=a=>a.data.id.startsWith('rcn-');
 const kirim=(aksi,data)=>{const a={aksi,data},k=rcn(a)?'rencana':'tx';S[k]=terapkan(S[k],a);antre.push(a);simpanAntre();kuras()};
 async function kuras(){
   if(mengirim||!antre.length)return;
   mengirim=true;macet=false;sinkron();
   for(const a of antre.slice()){
-    try{await panggil(a.aksi,a.data);antre=antre.filter(x=>x!==a);simpanAntre()}
+    try{
+      if(a.aksi==='bukti'){const foto=await Bukti.ambil(a.data.kode);if(!foto){antre=antre.filter(x=>x!==a);simpanAntre();kabar('Foto bukti tidak ada lagi di HP ini. Lampirkan lagi, ya.');muat(true);continue}
+        const r=await panggil('bukti',{...a.data,foto});S.tx=S.tx.map(t=>t.id===a.data.id&&t.bukti==='tunggu'?{...t,bukti:r.berkas||'tunggu'}:t);Bukti.lepas(a.data.kode)}
+      else await panggil(a.aksi,a.data);antre=antre.filter(x=>x!==a);simpanAntre()}
     catch(e){
       /* Pasangan sudah lebih dulu menghapusnya, jadi tidak ada lagi yang perlu dikirim. */
-      if(e.jawab&&/sudah dihapus/.test(e.message)){antre=antre.filter(x=>x!==a);simpanAntre();kabar('Perubahan batal, karena '+e.message[0].toLowerCase()+e.message.slice(1));muat(true);continue}
+      if(e.jawab&&/sudah dihapus/.test(e.message)){if(a.data.kode)Bukti.lepas(a.data.kode);antre=antre.filter(x=>x!==a);simpanAntre();kabar('Perubahan batal, karena '+e.message[0].toLowerCase()+e.message.slice(1));muat(true);continue}
       macet=true;if(e.jawab)kabar('Belum tersimpan: '+e.message);else break}
   }
   mengirim=false;sinkron();
@@ -447,7 +456,7 @@ const gelar=l=>S.solo?SENDIRI[S.peran][l]:LEVEL[l][1];
 const alt=(r,l)=>(S.solo?'Karakter kamu':r==='suami'?'Suami':'Istri')+' level '+(l+1);
 /* Angka di halaman Rumah bisa disembunyikan dengan tombol mata. Pilihannya diingat per HP, dan halaman lain tidak berubah. */
 const BINTIK='Rp \u2022\u2022\u2022\u2022\u2022',tutup=k=>!!ambilSimpan('tutup',{})[k];
-/* Ikon mata: Lucide, https://lucide.dev
+/* Ikon mata, kamera, gambar, dan klip: Lucide, https://lucide.dev
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors
@@ -463,6 +472,7 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
+const GARIS={kamera:'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',gambar:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',klip:'<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>'},garis=k=>`<svg class="garis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GARIS[k]}</svg>`;
 const garisMata=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t?'<path d="m15 18-.722-3.25"/><path d="M2 8a10.645 10.645 0 0 0 20 0"/><path d="m20 15-1.726-2.05"/><path d="m4 15 1.726-2.05"/><path d="m9 18 .722-3.25"/>':'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'}</svg>`;
 const tombolMata=(k,n)=>`<button class="mata" data-tutup="${k}" aria-label="${tutup(k)?'Tampilkan':'Sembunyikan'} angka ${n}">${garisMata(tutup(k))}</button>`;
 function gantiTutup(k){const t=ambilSimpan('tutup',{});t[k]=!t[k];simpan('tutup',t);if(Semangat.kini&&/Rp|%/.test(Semangat.kini.k))Semangat.pergi();gambar()}
@@ -473,7 +483,7 @@ ${orang().map(r=>`<div class="orang ${S.solo?'s':r[0]}">${img('awan','awan')}${b
 /* Hutang bisa milik salah satu atau berdua. Catatan lain selalu milik yang mencatat. */
 const namaPemilik=r=>r==='berdua'?'Berdua':S.pemain[r].nama;
 const fotoPemilik=r=>{const l=levelDari(tabungan())+1;return`<span class="foto2">${(r==='berdua'?['suami','istri']:[r]).map(x=>img(x+l)).join('')}</span>`};
-const barisTx=(t,rumah)=>{const u=t.jenis==='hutang',x=rumah===true&&(u&&tutup('hutang')||(t.jenis==='tabung'||t.jenis==='ambil')&&tutup('tabungan')),m=t.jenis==='masuk'||t.jenis==='tabung';return`<button class="baris" data-ubah="${esc(t.id)}">${img(ikon(t))}<div><b>${esc(t.ket||t.kategori)}</b><span class="kecil">${esc((t.ket||S.solo?[t.kategori]:[]).concat(S.solo?[]:[namaPemilik(t.siapa)]).join(' · '))}</span></div><span class="nilai ${u?'':m?'plus':'min'}">${u?'Hutang<br>':t.jenis==='tabung'?'Nabung<br>':t.jenis==='ambil'?'Ambil<br>':''}${x?'\u2022\u2022\u2022\u2022\u2022':(u?'':m?'+':'-')+angka(t.jumlah)}</span></button>`};
+const barisTx=(t,rumah)=>{const u=t.jenis==='hutang',x=rumah===true&&(u&&tutup('hutang')||(t.jenis==='tabung'||t.jenis==='ambil')&&tutup('tabungan')),m=t.jenis==='masuk'||t.jenis==='tabung';return`<button class="baris" data-ubah="${esc(t.id)}">${img(ikon(t))}<div><b>${esc(t.ket||t.kategori)}${t.bukti?garis('klip').replace('aria-hidden="true"','role="img" aria-label="Ada foto bukti"'):''}</b><span class="kecil">${esc((t.ket||S.solo?[t.kategori]:[]).concat(S.solo?[]:[namaPemilik(t.siapa)]).join(' · '))}</span></div><span class="nilai ${u?'':m?'plus':'min'}">${u?'Hutang<br>':t.jenis==='tabung'?'Nabung<br>':t.jenis==='ambil'?'Ambil<br>':''}${x?'\u2022\u2022\u2022\u2022\u2022':(u?'':m?'+':'-')+angka(t.jumlah)}</span></button>`};
 const kosong=s=>`<div class="kosong">${img('lain')}<p>${s}</p></div>`;
 
 const panelHutang=()=>{const H=hutang(),A=H.filter(t=>t.sisa),n=A.reduce((x,t)=>x+t.sisa,0),m=A.reduce((x,t)=>x+t.jumlah,0);
@@ -610,7 +620,7 @@ function sinkron(){const e=$('#sinkron');if(!e)return;e.innerHTML=NYATA&&antre.l
 let F=null;
 function bukaForm(t){
   F=t?{...t,lama:t,bayar:utangDari(t)}:{jenis:'keluar',kategori:'Makan',jumlah:0,ket:'',siapa:S.peran,tanggal:tgl(new Date()),hari:true};
-  gambarForm();bukaDialog($('#form'));
+  gambarForm();bukaDialog($('#form'));Bukti.lihat();
 }
 /* Fokus ditaruh di kartunya, supaya tombol tutup tidak langsung berbingkai. */
 const bukaDialog=d=>{d.tabIndex=-1;d.showModal();d.focus();d.scrollTop=0};
@@ -647,6 +657,39 @@ const isianPinjaman=()=>`<div id="pinjam" ${F.kategori==='Pinjaman'?'':'hidden'}
   :`<label for="kepada">Pinjam ke siapa</label><input id="kepada" maxlength="30" autocomplete="off" placeholder="Contoh: Koperasi" value="${esc(F.kepada||'')}">${pilihPemilik()}
   <div class="dua"><div><label for="tempo">Jatuh tempo</label><input id="tempo" type="date" value="${esc(F.tempo||'')}"></div><div><label for="kembali">Total bayar</label><input id="kembali" inputmode="numeric" autocomplete="off" placeholder="Kalau ada bunga" value="${F.kembali?angka(F.kembali):''}"></div></div>`}</div>`;
 const sisaBatas=()=>F.jenis!=='keluar'?'':batas().filter(t=>t.K.includes(F.kategori)).map(t=>t.sisa>0?`Batas ${esc(t.nama)} bulan ini tersisa <b>${rp(t.sisa)}</b>`:`<span class="telat">Batas ${esc(t.nama)} bulan ini sudah habis</span>`).join('<br>');
+/* ---------- Foto bukti pembayaran ----------
+   Foto dikecilkan di HP, menunggu di penyimpanan HP, lalu diunggah ke Google Drive lewat antrean yang sama dengan catatan. */
+const Bukti={
+  kotak(){
+    const ada=F.gbr?F.gbr.kecil:F.lepas?'':F.kecil,punya=F.gbr||F.bukti&&!F.lepas,penuh=!F.gbr&&F.bukti&&!['tunggu','contoh'].includes(F.bukti)&&/^[\w-]+$/.test(F.bukti);
+    return`${F.olah?'<p class="kecil">Menyiapkan foto...</p>':punya?`<div class="bukti">${ada?`<img src="data:image/jpeg;base64,${ada}" alt="Foto bukti pembayaran">`:`<p class="kecil">${F.gagalLihat?'Foto belum bisa ditampilkan.':'Memuat foto...'}</p>`}</div>${penuh?`<a class="btn polos penuh" style="margin-bottom:14px" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${F.bukti}/view">Buka ukuran penuh</a>`:''}`:'<p class="kecil" style="margin-bottom:8px">QRIS, transfer, atau nota. Boleh kosong.</p>'}
+    <div class="dua"><label class="fotobtn">${garis('kamera')}Foto<input type="file" accept="image/*" capture="environment" data-foto></label><label class="fotobtn">${garis('gambar')}Galeri<input type="file" accept="image/*" data-foto></label></div>${punya&&!F.olah?'<button type="button" class="btn polos penuh" style="margin-top:14px" data-lepas-foto>Hapus foto</button>':''}`},
+  lukis(){const e=$('#bukti');if(e)e.innerHTML=Bukti.kotak()},
+  async lihat(){
+    const f=F;if(!f.bukti||f.kecil)return;
+    try{f.kecil=(await panggil('lihatBukti',{id:f.lama.id})).kecil}catch(e){/* ditandai di bawah */}
+    f.gagalLihat=!f.kecil;if(F===f)Bukti.lukis()},
+  /* JPEG base64 dengan sisi terpanjang tertentu. Mutunya diturunkan sampai cukup kecil. Data lokasi di foto asli tidak ikut. */
+  kecilkan(g,sisi,batas){
+    const c=document.createElement('canvas'),s=Math.min(1,sisi/Math.max(g.naturalWidth,g.naturalHeight));c.width=Math.max(1,Math.round(g.naturalWidth*s));c.height=Math.max(1,Math.round(g.naturalHeight*s));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);
+    let u='';for(let q=.8;q>.15;q-=.13){u=c.toDataURL('image/jpeg',q);if(u.length<batas)break}
+    if(u.length>=batas&&sisi>200)return Bukti.kecilkan(g,sisi*.75,batas);
+    if(!u.startsWith('data:image/jpeg;base64,/9j/'))throw new Error('gagal');return u.slice(23)},
+  async pilih(berkas){
+    if(!berkas)return;tahan();const f=F,url=URL.createObjectURL(berkas);f.olah=true;$('#salah').textContent='';Bukti.lukis();
+    try{const g=new Image();g.src=url;await g.decode();f.gbr={penuh:Bukti.kecilkan(g,1800,2.6e6),kecil:Bukti.kecilkan(g,640,24000)};f.lepas=false}
+    catch(e){if(F===f&&$('#salah'))$('#salah').textContent='Foto ini tidak bisa dibuka. Coba foto lain.'}
+    finally{URL.revokeObjectURL(url);f.olah=false;if(F===f)Bukti.lukis()}},
+  alamat:k=>'bukti/'+k,
+  memo:{},
+  async taruh(k,isi){Bukti.memo[k]=isi;try{await(await caches.open('bukti')).put(Bukti.alamat(k),new Response(isi))}catch(e){/* tetap ada di memori selama aplikasi terbuka */}},
+  async ambil(k){if(Bukti.memo[k])return Bukti.memo[k];try{const r=await(await caches.open('bukti')).match(Bukti.alamat(k));return r?await r.text():''}catch(e){return''}},
+  async lepas(k){delete Bukti.memo[k];try{await(await caches.open('bukti')).delete(Bukti.alamat(k))}catch(e){/* tidak apa-apa */}},
+  async simpan(id,f){
+    if(f.gbr){const kode=(idBaru()+idBaru()).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,32);await Bukti.taruh(kode,f.gbr.penuh);kirim('bukti',{id,kode,kecil:f.gbr.kecil});gambar()}
+    else if(f.lepas&&f.bukti){kirim('hapusBukti',{id});gambar()}}
+};
 function gambarForm(){
   $('#form').innerHTML=`<form id="isi" novalidate><div class="judul"><h2>${F.bayar?(F.lama?'Ubah pembayaran':'Bayar hutang'):F.lama?'Ubah catatan':'Catat'}</h2><button type="button" class="tutup" data-tutup aria-label="Tutup">${img('silang')}</button></div>
   ${F.bayar?`<div class="misi">${img(ikon(F.lama||S.tx.find(t=>t.id===F.bayar)))}<div><b>${esc(F.ket)}</b>${isFinite(batasBayar())?`<span class="kecil">Sisa hutang ${rp(batasBayar())}</span>`:''}</div></div>`:`<div class="jenis">${Object.keys(JENIS).map(k=>`<button type="button" data-jenis="${k}" aria-pressed="${F.jenis===k}">${img(JENIS[k][1])}${JENIS[k][0]}</button>`).join('')}</div>`}
@@ -654,12 +697,14 @@ function gambarForm(){
   <div class="cepat">${[10,20,50,100,500].map(x=>`<button type="button" data-tambah="${x*1000}">+${x} rb</button>`).join('')}</div>
   ${F.bayar?(isFinite(batasBayar())?`<button type="button" class="btn polos penuh" style="margin-top:12px" data-lunas="${batasBayar()}">Bayar lunas ${rp(batasBayar())}</button>`:''):`<p class="label">${F.jenis==='masuk'?'Dari mana':'Untuk apa'}</p><div class="kat">${katDari(F.jenis).map(k=>`<button type="button" data-kat="${esc(k[0])}" aria-pressed="${F.kategori===k[0]}">${img(k[1])}${esc(k[0])}</button>`).join('')}</div><p class="kecil" id="sisaBatas" style="margin-top:8px">${sisaBatas()}</p><div class="jenislangganan" role="group" aria-label="Jenis langganan" ${F.kategori==='Langganan'?'':'hidden'}>${LANGGANAN.map(x=>`<button type="button" data-langganan="${x}" aria-pressed="${F.ket===x}">${x}</button>`).join('')}</div>${F.jenis==='masuk'?isianPinjaman():''}`}
   <div class="dua"><div><label for="ket">Keterangan</label><input id="ket" maxlength="120" placeholder="Boleh kosong" value="${esc(F.ket)}"></div><div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" value="${F.tanggal}"></div></div>
+  <p class="label" id="lBukti">Foto bukti</p><div id="bukti" role="group" aria-labelledby="lBukti">${Bukti.kotak()}</div>
   <p class="salah" id="salah" role="alert"></p><button class="btn penuh">Simpan</button>
   ${F.lama?'<button type="button" class="btn bahaya penuh" style="margin-top:14px" data-hapus>Hapus catatan</button>':''}</form>`;
 }
 const angkaDari=x=>+($(x).value.replace(/\D/g,'').slice(0,12)||0),uangIsi=()=>angkaDari('#uang');
 const tahan=()=>{F.jumlah=uangIsi();F.ket=$('#ket').value;F.tanggal=$('#tanggal').value;if($('#kembali')){F.kepada=$('#kepada').value.trim();F.tempo=$('#tempo').value;F.kembali=angkaDari('#kembali')}};
 function simpanForm(){
+  if(F.olah){$('#salah').textContent='Tunggu sebentar, fotonya masih disiapkan.';return}
   tahan();
   const d={id:F.lama?F.lama.id:F.bayar?'byr-'+F.bayar.slice(4)+'-'+(Math.random().toString(36)+'00000000').slice(2,10):idBaru(),jenis:F.jenis,kategori:F.kategori,jumlah:F.jumlah,ket:F.ket.trim(),tanggal:F.hari&&!F.ganti?tgl(new Date()):F.tanggal};
   const s=x=>{$('#salah').textContent=x};
@@ -679,6 +724,7 @@ function simpanForm(){
   }
   const f=foto(),lama=F.lama;
   if(lama)kirim('ubah',d);else kirim('tambah',{...d,siapa:S.peran,pada:Date.now()});
+  Bukti.simpan(d.id,F);
   $('#form').close();gambar();
   setelah(f,d,pinjam?{bunyi:'pukul',teks:'Uang masuk ke dompet, dan monster hutang '+F.kepada+' muncul.'}:null,F.bayar);
 }
@@ -1007,6 +1053,7 @@ document.addEventListener('click',e=>{
   else if(d.lunasi)lunasi(d.lunasi);
   else if(d.isi){bukaForm();F.jenis='tabung';F.kategori=d.isi;gambarForm()}
   else if('aks'in d)pakaiAks(d.aks);
+  else if('lepasFoto'in d){if(F.gbr)F.gbr=null;else F.lepas=true;Bukti.lukis()}
   else if('hapusRencana'in d)hapusRencana(F.lama);
   else if(d.rk){if(F.rencana!=='batas')F.pilih.clear();F.pilih.has(d.rk)?F.pilih.delete(d.rk):F.pilih.add(d.rk);document.querySelectorAll('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',F.pilih.has(x.dataset.rk)))}
   else if(d.bayar)bayarHutang(S.tx.find(x=>x.id===d.bayar));
@@ -1045,6 +1092,7 @@ document.addEventListener('input',e=>{
   if(i.id==='cari'){S.cari=i.value;$('#daftar').innerHTML=daftar()}
   if(i.id==='saring'){S.saring=i.value;$('#daftar').innerHTML=daftar()}
 });
+document.addEventListener('change',e=>{if('foto'in e.target.dataset)Bukti.pilih(e.target.files[0])});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const b=e.target.querySelector('.btn');
   if(e.target.id==='isi')simpanForm();

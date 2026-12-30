@@ -3,7 +3,7 @@
 let SESI = {};
 /* Giliran menulis: dalam = berapa lapis kunci, id = lembar kunci yang sedang dipegang, bekas = lembar yang gagal dihapus. */
 const GILIRAN = { dalam: 0, id: 0, sejak: 0, lepas: false, bekas: new Set() };
-function minta_(cara, url, opsi, isi) {
+function minta_(cara, url, opsi, isi, jenis) {
   const q = [];
   Object.keys(opsi || {}).forEach(k => [].concat(opsi[k]).forEach(v => q.push(k + '=' + encodeURIComponent(v))));
   /* Giliran yang terlalu lama bisa sudah diambil HP lain, jadi jangan menulis lagi. */
@@ -13,8 +13,8 @@ function minta_(cara, url, opsi, isi) {
     x.open(cara, url + (q.length ? '?' + q.join('&') : ''), false);
     x.setRequestHeader('Authorization', 'Bearer ' + SESI.token);
     if (GILIRAN.id) x.timeout = 8000;
-    if (isi) x.setRequestHeader('Content-Type', 'application/json');
-    try { x.send(isi ? JSON.stringify(isi) : null); } catch (e) { throw new Error('SAMBUNGAN'); }
+    if (isi) x.setRequestHeader('Content-Type', jenis || 'application/json');
+    try { x.send(!isi ? null : jenis ? isi : JSON.stringify(isi)); } catch (e) { throw new Error('SAMBUNGAN'); }
     if (x.status >= 200 && x.status < 300) return x.responseText ? JSON.parse(x.responseText) : {};
     if (x.status === 401) throw new Error('SESI_HABIS');
     /* Hanya membaca yang aman diulang saat Google sibuk. */
@@ -38,7 +38,15 @@ const Sheets = { Spreadsheets: {
     append: (d, id, r, o) => minta_('POST', SH + '/' + e_(id) + '/values/' + e_(r) + ':append', o, d)
   } } };
 const Drive = {
-  Files: { update: (d, id) => minta_('PATCH', DR + '/' + e_(id), {}, d) },
+  Files: { list: o => minta_('GET', DR, o),
+    /* Berkas berisi gambar dikirim sekaligus dengan namanya dalam satu permintaan. */
+    create: (d, foto) => {
+      if (!foto) return minta_('POST', DR, { fields: 'id,appProperties' }, d);
+      const b = 'kb' + Utilities.getUuid().replace(/-/g, ''), t = new TextEncoder();
+      const isi = [t.encode(`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(d)}\r\n--${b}\r\nContent-Type: ${d.mimeType}\r\n\r\n`), Uint8Array.from(atob(foto), c => c.charCodeAt(0)), t.encode(`\r\n--${b}--`)];
+      return minta_('POST', 'https://www.googleapis.com/upload/drive/v3/files', { uploadType: 'multipart', fields: 'id' }, new Blob(isi), 'multipart/related; boundary=' + b);
+    },
+    update: (d, id) => minta_('PATCH', DR + '/' + e_(id), {}, d) },
   Permissions: { create: (d, id, o) => minta_('POST', DR + '/' + e_(id) + '/permissions', o, d), remove: (id, p) => minta_('DELETE', DR + '/' + e_(id) + '/permissions/' + e_(p), {}) }
 };
 const Session = { getEffectiveUser: () => ({ getEmail: () => {
@@ -106,7 +114,7 @@ const PropertiesService = {
     setProperty: (k, v) => { SESI.buku = v; postMessage({ ingat: 'buku', nilai: v }); }
   })
 };
-importScripts('server.js?v=70049208');
+importScripts('server.js?v=b4e99dd0');
 onmessage = e => {
   const { no, aksi, data, sesi } = e.data;
   SESI = sesi;
