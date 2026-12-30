@@ -70,7 +70,8 @@ img{max-width:100%;display:block}
 .lompat{animation:lompat .7s cubic-bezier(.2,1.6,.4,1)}@keyframes lompat{from{transform:scale(.5)}}
 }
 .garis{width:22px;height:22px;flex:none}.baris .garis{width:15px;height:15px;margin-left:5px;vertical-align:-2px;color:var(--redup)}
-.bukti{border:3px solid #c39a5c;border-radius:14px;background:#fffdf6;overflow:hidden;text-align:center;margin-bottom:14px}.bukti img{display:block;width:100%;max-height:46vh;object-fit:contain}.bukti p{padding:24px 12px}
+.bukti{border:3px solid #c39a5c;border-radius:14px;background:#fffdf6;overflow:hidden;text-align:center;margin-bottom:14px}.bukti img{display:block;width:100%;max-height:46vh;object-fit:contain}.bukti.mini img{max-height:22vh}.pesanbaca{font-size:15px;font-weight:700;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#dff0c8}
+.bukti p{padding:24px 12px}
 .fotobtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0;padding:8px 12px;border-radius:16px;border:3px solid var(--kayu);background:var(--kertas2);color:var(--tinta);box-shadow:0 5px 0 #c39a5c;font:inherit;font-size:17px;position:relative;overflow:hidden}.fotobtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0;border:0}.fotobtn:focus-within{outline:3px solid var(--tinta);outline-offset:2px}
 .mata{border:0;background:none;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;color:#7a5230}.mata svg{width:28px;height:28px}
 .plang .mata{margin:-6px -11px -6px -4px}.plang .mata svg{width:21px;height:21px}.plang .ke{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:center}
@@ -247,8 +248,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=b4e99dd0"></script>
-<script>window.VERSI="b4e99dd0";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=b4e99dd0`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=e703a879"></script>
+<script>window.VERSI="e703a879";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=e703a879`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -657,12 +658,46 @@ const isianPinjaman=()=>`<div id="pinjam" ${F.kategori==='Pinjaman'?'':'hidden'}
   :`<label for="kepada">Pinjam ke siapa</label><input id="kepada" maxlength="30" autocomplete="off" placeholder="Contoh: Koperasi" value="${esc(F.kepada||'')}">${pilihPemilik()}
   <div class="dua"><div><label for="tempo">Jatuh tempo</label><input id="tempo" type="date" value="${esc(F.tempo||'')}"></div><div><label for="kembali">Total bayar</label><input id="kembali" inputmode="numeric" autocomplete="off" placeholder="Kalau ada bunga" value="${F.kembali?angka(F.kembali):''}"></div></div>`}</div>`;
 const sisaBatas=()=>F.jenis!=='keluar'?'':batas().filter(t=>t.K.includes(F.kategori)).map(t=>t.sisa>0?`Batas ${esc(t.nama)} bulan ini tersisa <b>${rp(t.sisa)}</b>`:`<span class="telat">Batas ${esc(t.nama)} bulan ini sudah habis</span>`).join('<br>');
+/* ---------- Membaca tulisan di foto ----------
+   Dikerjakan di HP ini dengan Tesseract (Apache-2.0), jadi foto tidak dikirim ke layanan lain. Berkasnya diambil saat pertama dipakai. */
+const Baca={
+  p:null,jam:0,
+  bisa:()=>!!window.BACA,
+  muat:u=>new Promise((y,t)=>{const s=document.createElement('script');s.src=BACA+u+'?v='+(window.VERSI||'');s.onload=y;s.onerror=()=>{s.remove();t(new Error('muat'))};document.head.append(s)}),
+  siap(){
+    clearTimeout(Baca.jam);Baca.jam=setTimeout(Baca.tutup,120000);
+    if(!Baca.p){const a=new URL(BACA,location.href).href;
+      const p=Baca.p=(async()=>{if(!window.bacaNota)await Baca.muat('nota.js');if(!window.Tesseract)await Baca.muat('tesseract.min.js');return Tesseract.createWorker('ind',1,{workerPath:a+'worker.min.js',corePath:a,langPath:a.replace(/\/$/,''),workerBlobURL:false,errorHandler(){}})})();
+      p.catch(()=>{if(Baca.p===p)Baca.p=null})}
+    return Baca.p},
+  /* Memori HP dilepas kalau sudah tidak dipakai. */
+  tutup(){clearTimeout(Baca.jam);const p=Baca.p;Baca.p=null;if(p)p.then(w=>w.terminate()).catch(()=>{})},
+  /* Hitam putih, dan tangkapan layar mode gelap dibalik supaya tulisannya gelap di atas terang. */
+  siapkan(g){
+    const c=document.createElement('canvas'),s=Math.min(1,2400/Math.max(g.naturalWidth,g.naturalHeight));c.width=Math.max(1,Math.round(g.naturalWidth*s));c.height=Math.max(1,Math.round(g.naturalHeight*s));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(g,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height),a=d.data;let n=0;
+    for(let i=0;i<a.length;i+=4){const v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=a[i+1]=a[i+2]=v;n+=v}
+    if(n/(a.length/4)<90)for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=255-a[i];
+    x.putImageData(d,0,0);return c},
+  async baca(c){
+    let batas;try{return await Promise.race([(async()=>{const w=await Baca.siap(),r=await w.recognize(c,{rotateAuto:true});return bacaNota(r.data.text,tgl(new Date()))})(),new Promise((_,t)=>batas=setTimeout(()=>{Baca.tutup();t(new Error('lama'))},60000))])}finally{clearTimeout(batas)}},
+  /* Hanya mengisi yang masih kosong atau yang tadi diisi dari foto sebelumnya. Isian tangan tidak pernah ditimpa. */
+  isi(f,h){
+    tahan();const l=f.isian||{},ada=[],i=f.isian={};
+    if(h.jumlah&&(!f.jumlah||f.jumlah===l.jumlah)){f.jumlah=i.jumlah=h.jumlah;ada.push(rp(h.jumlah))}
+    if(h.nama&&!f.bayar&&(!f.ket||f.ket===l.ket)){f.ket=i.ket=h.nama;ada.push(h.nama)}
+    if(h.tanggal&&(!f.ganti||f.tanggal===l.tanggal)){f.tanggal=i.tanggal=h.tanggal;f.ganti=true;ada.push(dari(h.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'long'}))}
+    if(h.kategori&&!f.bayar&&f.jenis==='keluar'&&!f.pilihKat){f.kategori=h.kategori;ada.push(h.kategori)}
+    f.pesan=h.jumlah?(ada.length?'Terbaca: '+ada.join(', ')+'. Cek dulu sebelum disimpan.':'Tulisan terbaca, isianmu tidak diubah.'):'Jumlahnya tidak terbaca jelas. Isi sendiri, ya.'}
+};
 /* ---------- Foto bukti pembayaran ----------
    Foto dikecilkan di HP, menunggu di penyimpanan HP, lalu diunggah ke Google Drive lewat antrean yang sama dengan catatan. */
 const Bukti={
   kotak(){
     const ada=F.gbr?F.gbr.kecil:F.lepas?'':F.kecil,punya=F.gbr||F.bukti&&!F.lepas,penuh=!F.gbr&&F.bukti&&!['tunggu','contoh'].includes(F.bukti)&&/^[\w-]+$/.test(F.bukti);
-    return`${F.olah?'<p class="kecil">Menyiapkan foto...</p>':punya?`<div class="bukti">${ada?`<img src="data:image/jpeg;base64,${ada}" alt="Foto bukti pembayaran">`:`<p class="kecil">${F.gagalLihat?'Foto belum bisa ditampilkan.':'Memuat foto...'}</p>`}</div>${penuh?`<a class="btn polos penuh" style="margin-bottom:14px" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${F.bukti}/view">Buka ukuran penuh</a>`:''}`:'<p class="kecil" style="margin-bottom:8px">QRIS, transfer, atau nota. Boleh kosong.</p>'}
+    return`${F.olah?'<p class="kecil" style="margin-bottom:8px">Menyiapkan foto...</p>':punya?`<div class="bukti ${F.lama?'':'mini'}">${ada?`<img src="data:image/jpeg;base64,${ada}" alt="Foto bukti pembayaran">`:`<p class="kecil">${F.gagalLihat?'Foto belum bisa ditampilkan.':'Memuat foto...'}</p>`}</div>${penuh?`<a class="btn polos penuh" style="margin-bottom:14px" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${F.bukti}/view">Buka ukuran penuh</a>`:''}`:`<p class="kecil" style="margin-bottom:8px">QRIS, transfer, atau nota. ${F.lama||!Baca.bisa()?'Boleh kosong.':'Tulisannya dibaca otomatis.'}</p>`}
+    ${F.baca?'<p class="pesanbaca" role="status">Membaca tulisan di foto...</p>':F.pesan&&F.gbr?`<p class="pesanbaca" role="status">${esc(F.pesan)}</p>`:''}
     <div class="dua"><label class="fotobtn">${garis('kamera')}Foto<input type="file" accept="image/*" capture="environment" data-foto></label><label class="fotobtn">${garis('gambar')}Galeri<input type="file" accept="image/*" data-foto></label></div>${punya&&!F.olah?'<button type="button" class="btn polos penuh" style="margin-top:14px" data-lepas-foto>Hapus foto</button>':''}`},
   lukis(){const e=$('#bukti');if(e)e.innerHTML=Bukti.kotak()},
   async lihat(){
@@ -678,9 +713,14 @@ const Bukti={
     if(!u.startsWith('data:image/jpeg;base64,/9j/'))throw new Error('gagal');return u.slice(23)},
   async pilih(berkas){
     if(!berkas)return;tahan();const f=F,url=URL.createObjectURL(berkas);f.olah=true;$('#salah').textContent='';Bukti.lukis();
-    try{const g=new Image();g.src=url;await g.decode();f.gbr={penuh:Bukti.kecilkan(g,1800,2.6e6),kecil:Bukti.kecilkan(g,640,24000)};f.lepas=false}
+    try{const g=new Image();g.src=url;await g.decode();f.gbr={penuh:Bukti.kecilkan(g,1800,2.6e6),kecil:Bukti.kecilkan(g,640,24000)};f.lepas=false;if(!f.lama&&Baca.bisa()){f.baca=f.gbr;f.pesan='';Bukti.baca(f,f.gbr,Baca.siapkan(g))}}
     catch(e){if(F===f&&$('#salah'))$('#salah').textContent='Foto ini tidak bisa dibuka. Coba foto lain.'}
     finally{URL.revokeObjectURL(url);f.olah=false;if(F===f)Bukti.lukis()}},
+  async baca(f,gbr,c){
+    let h;try{h=await Baca.baca(c)}catch(e){h=null}
+    if(f.baca!==gbr)return;f.baca=null;if(f.gbr!==gbr||F!==f||!$('#form').open||!$('#uang'))return;
+    if(h)Baca.isi(f,h);else{tahan();f.pesan='Tulisannya belum bisa dibaca. Isi sendiri, ya.'}
+    const y=$('#form').scrollTop,e=document.activeElement,k=e&&['uang','ket'].includes(e.id)&&e.id;gambarForm();$('#form').scrollTop=y;if(k)$('#'+k).focus({preventScroll:true});Bunyi.main(h&&h.jumlah?'koin':'ketuk')},
   alamat:k=>'bukti/'+k,
   memo:{},
   async taruh(k,isi){Bukti.memo[k]=isi;try{await(await caches.open('bukti')).put(Bukti.alamat(k),new Response(isi))}catch(e){/* tetap ada di memori selama aplikasi terbuka */}},
@@ -690,14 +730,16 @@ const Bukti={
     if(f.gbr){const kode=(idBaru()+idBaru()).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,32);await Bukti.taruh(kode,f.gbr.penuh);kirim('bukti',{id,kode,kecil:f.gbr.kecil});gambar()}
     else if(f.lepas&&f.bukti){kirim('hapusBukti',{id});gambar()}}
 };
+const kotakBukti=()=>`<p class="label" id="lBukti">Foto bukti</p><div id="bukti" role="group" aria-labelledby="lBukti">${Bukti.kotak()}</div>`;
 function gambarForm(){
   $('#form').innerHTML=`<form id="isi" novalidate><div class="judul"><h2>${F.bayar?(F.lama?'Ubah pembayaran':'Bayar hutang'):F.lama?'Ubah catatan':'Catat'}</h2><button type="button" class="tutup" data-tutup aria-label="Tutup">${img('silang')}</button></div>
   ${F.bayar?`<div class="misi">${img(ikon(F.lama||S.tx.find(t=>t.id===F.bayar)))}<div><b>${esc(F.ket)}</b>${isFinite(batasBayar())?`<span class="kecil">Sisa hutang ${rp(batasBayar())}</span>`:''}</div></div>`:`<div class="jenis">${Object.keys(JENIS).map(k=>`<button type="button" data-jenis="${k}" aria-pressed="${F.jenis===k}">${img(JENIS[k][1])}${JENIS[k][0]}</button>`).join('')}</div>`}
+  ${F.lama?'':kotakBukti()}
   <label for="uang">Jumlah</label><div class="uang">Rp<input id="uang" inputmode="numeric" autocomplete="off" placeholder="0" value="${F.jumlah?angka(F.jumlah):''}"></div>
   <div class="cepat">${[10,20,50,100,500].map(x=>`<button type="button" data-tambah="${x*1000}">+${x} rb</button>`).join('')}</div>
   ${F.bayar?(isFinite(batasBayar())?`<button type="button" class="btn polos penuh" style="margin-top:12px" data-lunas="${batasBayar()}">Bayar lunas ${rp(batasBayar())}</button>`:''):`<p class="label">${F.jenis==='masuk'?'Dari mana':'Untuk apa'}</p><div class="kat">${katDari(F.jenis).map(k=>`<button type="button" data-kat="${esc(k[0])}" aria-pressed="${F.kategori===k[0]}">${img(k[1])}${esc(k[0])}</button>`).join('')}</div><p class="kecil" id="sisaBatas" style="margin-top:8px">${sisaBatas()}</p><div class="jenislangganan" role="group" aria-label="Jenis langganan" ${F.kategori==='Langganan'?'':'hidden'}>${LANGGANAN.map(x=>`<button type="button" data-langganan="${x}" aria-pressed="${F.ket===x}">${x}</button>`).join('')}</div>${F.jenis==='masuk'?isianPinjaman():''}`}
   <div class="dua"><div><label for="ket">Keterangan</label><input id="ket" maxlength="120" placeholder="Boleh kosong" value="${esc(F.ket)}"></div><div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" value="${F.tanggal}"></div></div>
-  <p class="label" id="lBukti">Foto bukti</p><div id="bukti" role="group" aria-labelledby="lBukti">${Bukti.kotak()}</div>
+  ${F.lama?kotakBukti():''}
   <p class="salah" id="salah" role="alert"></p><button class="btn penuh">Simpan</button>
   ${F.lama?'<button type="button" class="btn bahaya penuh" style="margin-top:14px" data-hapus>Hapus catatan</button>':''}</form>`;
 }
@@ -708,7 +750,7 @@ function simpanForm(){
   tahan();
   const d={id:F.lama?F.lama.id:F.bayar?'byr-'+F.bayar.slice(4)+'-'+(Math.random().toString(36)+'00000000').slice(2,10):idBaru(),jenis:F.jenis,kategori:F.kategori,jumlah:F.jumlah,ket:F.ket.trim(),tanggal:F.hari&&!F.ganti?tgl(new Date()):F.tanggal};
   const s=x=>{$('#salah').textContent=x};
-  if(!d.jumlah)return s('Isi jumlahnya dulu ya.');
+  if(!d.jumlah)return s(F.baca?'Tunggu sebentar, fotonya masih dibaca.':'Isi jumlahnya dulu ya.');
   if(!/^\d{4}-\d\d-\d\d$/.test(d.tanggal))return s('Pilih tanggalnya dulu ya.');
   if(F.bayar&&d.jumlah>batasBayar())return s('Sisa hutangnya hanya '+rp(batasBayar())+'.');
   const sisa=tabungan()-(F.lama?(F.lama.jenis==='tabung'?F.lama.jumlah:F.lama.jenis==='ambil'?-F.lama.jumlah:0):0);
@@ -1053,7 +1095,7 @@ document.addEventListener('click',e=>{
   else if(d.lunasi)lunasi(d.lunasi);
   else if(d.isi){bukaForm();F.jenis='tabung';F.kategori=d.isi;gambarForm()}
   else if('aks'in d)pakaiAks(d.aks);
-  else if('lepasFoto'in d){if(F.gbr)F.gbr=null;else F.lepas=true;Bukti.lukis()}
+  else if('lepasFoto'in d){if(F.gbr)F.gbr=F.baca=null;else F.lepas=true;Bukti.lukis()}
   else if('hapusRencana'in d)hapusRencana(F.lama);
   else if(d.rk){if(F.rencana!=='batas')F.pilih.clear();F.pilih.has(d.rk)?F.pilih.delete(d.rk):F.pilih.add(d.rk);document.querySelectorAll('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',F.pilih.has(x.dataset.rk)))}
   else if(d.bayar)bayarHutang(S.tx.find(x=>x.id===d.bayar));
@@ -1064,7 +1106,7 @@ document.addEventListener('click',e=>{
   else if(d.rentang){S.rentang=+d.rentang;gambar()}
   else if(d.jenis){tahan();if(F.jenis!==d.jenis){F.jenis=d.jenis;F.kategori=katDari(d.jenis)[0][0]}gambarForm()}
   else if(d.kat){
-    F.kategori=d.kat;document.querySelectorAll('[data-kat]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    F.kategori=d.kat;F.pilihKat=true;document.querySelectorAll('[data-kat]').forEach(x=>x.setAttribute('aria-pressed',x===b));
     $('#sisaBatas').innerHTML=sisaBatas();
     if($('#pinjam'))$('#pinjam').hidden=d.kat!=='Pinjaman';
     const l=$('.jenislangganan');l.hidden=d.kat!=='Langganan';
@@ -1092,6 +1134,8 @@ document.addEventListener('input',e=>{
   if(i.id==='cari'){S.cari=i.value;$('#daftar').innerHTML=daftar()}
   if(i.id==='saring'){S.saring=i.value;$('#daftar').innerHTML=daftar()}
 });
+/* Pembaca disiapkan sejak tombolnya ditekan, selama pengguna memotret atau memilih gambar. */
+document.addEventListener('click',e=>{if(e.target.dataset&&'foto'in e.target.dataset&&F&&!F.lama&&Baca.bisa())Baca.siap().catch(()=>{})});
 document.addEventListener('change',e=>{if('foto'in e.target.dataset)Bukti.pilih(e.target.files[0])});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const b=e.target.querySelector('.btn');
