@@ -65,7 +65,7 @@ export class Pengingat extends DurableObject {
     const isi = b64('{"typ":"JWT","alg":"ES256"}') + '.' + b64(JSON.stringify({ aud: asal, exp: Math.floor(Date.now() / 1000) + 43200, sub: APLIKASI + '/kerajaan-berdua/' }));
     const t = isi + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kunci, new TextEncoder().encode(isi)));
     let j;
-    try { j = await fetch(alamat, { method: 'POST', headers: { TTL: String(umur), Urgency: 'high', Authorization: `vapid t=${t}, k=${k.publik}` } }); } catch (e) { return 599; }
+    try { j = await fetch(alamat, { method: 'POST', headers: { TTL: String(umur), Urgency: 'high', Authorization: `vapid t=${t}, k=${k.publik}` }, signal: AbortSignal.timeout(8000) }); } catch (e) { return 599; }
     /* Aplikasi sudah dihapus dari HP itu atau izinnya dicabut. */
     if (j.status === 404 || j.status === 410) this.hapusHp(alamat);
     if (!j.ok) console.log('gagal', j.status, (await j.text()).slice(0, 200));

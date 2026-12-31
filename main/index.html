@@ -251,8 +251,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=281dba4c"></script>
-<script>window.VERSI="281dba4c";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=281dba4c`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=40f465cf"></script>
+<script>window.VERSI="40f465cf";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=40f465cf`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -937,9 +937,12 @@ const Ingat={
   bisa:()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,
   async acak(s){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.url+'|'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('')},
   kode:()=>Ingat.acak(S.email),
-  async minta(jalan,isi){let r;try{r=await(await fetch(PENGINGAT+jalan,isi?{method:'POST',body:JSON.stringify({kode:await Ingat.kode(),...isi})}:{})).json()}catch(e){throw new Error('layanan pengingat tidak bisa dihubungi.')}if(r.salah||r.ok===false)throw new Error('layanan notifikasi menolak ('+(r.salah||r.status)+').');return r},
-  async langganan(){const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager.getSubscription()},
-  async nyala(){return Ingat.bisa()&&Notification.permission==='granted'&&await Ingat.langganan().catch(()=>null)},
+  proses:'',
+  /* Layanan notifikasi di HP kadang tidak pernah menjawab, jadi tiap langkah diberi batas waktu supaya tombolnya tidak macet. */
+  batas:(p,ms=8000,t='HP belum menjawab. Tutup aplikasi, buka lagi, lalu coba sekali lagi.')=>{let j;return Promise.race([p,new Promise((y,n)=>j=setTimeout(()=>n(new Error(t)),ms))]).finally(()=>clearTimeout(j))},
+  async minta(jalan,isi){let r;try{r=await Ingat.batas((async()=>(await fetch(PENGINGAT+jalan,isi?{method:'POST',body:JSON.stringify({kode:await Ingat.kode(),...isi})}:{})).json())(),12000)}catch(e){throw new Error('layanan pengingat tidak bisa dihubungi.')}if(r.salah||r.ok===false)throw new Error('layanan notifikasi menolak ('+(r.salah||r.status)+').');return r},
+  langganan:()=>Ingat.batas((async()=>{const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager.getSubscription()})(),5000),
+  async nyala(){return Ingat.bisa()&&Notification.permission==='granted'&&!ambilSimpan('ingatMati',false)&&await Ingat.langganan().then(l=>{simpan('ingatAlamat',l?l.endpoint:'');return l},()=>ambilSimpan('ingatAlamat',''))},
   /* Memberi tahu pengirim sekali sehari bahwa orang ini sudah mencatat. */
   async lapor(){
     if(!Ingat.ada()||!S.email||antre.length)return;
@@ -962,35 +965,47 @@ const Ingat={
   /* Saat logout: HP ini tidak boleh lagi menerima pengingat milik akun yang keluar, walaupun layanan pengingat sedang tidak bisa dihubungi. */
   async cabut(){
     if(!Ingat.bisa())return;
-    await caches.delete('pengingat').catch(()=>{});
+    await caches.delete('pengingat').catch(()=>{});simpan('ingatMati',true);
     const l=await Ingat.langganan().catch(()=>null);if(!l)return;
     await Promise.allSettled([Ingat.minta('/langganan',{alamat:l.endpoint,nyala:false}),l.unsubscribe()])},
-  async tampil(){
-    const e=$('#ingat');if(!e)return;
+  async tampil(pesan=''){
+    if(!$('#ingat'))return;
+    const n=Ingat.bisa()&&!Ingat.proses&&!!await Ingat.nyala(),e=$('#ingat');if(!e)return;
     if(!Ingat.bisa()){e.innerHTML='<p class="kecil">Buka aplikasi dari ikon di layar utama HP. Di iPhone, perlu iOS 16.4 atau lebih baru.</p>';return}
-    const n=!!await Ingat.nyala();
-    e.innerHTML=`<button type="button" class="btn polos penuh" data-ingat="${n?'':'1'}" aria-pressed="${n}">Pengingat: ${n?'nyala':'mati'}</button><p class="kecil" style="margin-top:8px"><b>Jam 9 malam</b>, kalau hari itu kamu belum mencatat${S.solo?'':', walaupun pasangan sudah'}.</p><p class="kecil" style="margin-top:6px"><b>Jam 8 pagi</b>, kalau ada tagihan, hutang, atau cicilan yang jatuh tempo 3 hari lagi atau hari itu.${S.solo?'':' Hutang pribadi hanya diingatkan ke pemiliknya.'}</p>`;
-    if(!Ingat.kunci)Ingat.minta('/kunci').then(r=>Ingat.kunci=r.kunci).catch(()=>{})},
+    e.innerHTML=`<button type="button" class="btn polos penuh" data-ingat="${n?'':'1'}" aria-pressed="${n}" ${Ingat.proses?'disabled':''}>${Ingat.proses||'Pengingat: '+(n?'nyala':'mati')}</button><p class="salah" id="salahIngat" role="alert">${esc(pesan)}</p><p class="kecil" style="margin-top:8px"><b>Jam 9 malam</b>, kalau hari itu kamu belum mencatat${S.solo?'':', walaupun pasangan sudah'}.</p><p class="kecil" style="margin-top:6px"><b>Jam 8 pagi</b>, kalau ada tagihan, hutang, atau cicilan yang jatuh tempo 3 hari lagi atau hari itu.${S.solo?'':' Hutang pribadi hanya diingatkan ke pemiliknya.'}</p>`;
+    if(!Ingat.kunci&&!Ingat.proses)Ingat.minta('/kunci').then(r=>Ingat.kunci=r.kunci).catch(()=>{})},
   async ganti(b,nyala){
-    b.disabled=true;const salah=t=>{const x=$('#salahAtur');if(x)x.textContent=t};salah('');
+    if(Ingat.proses)return;Ingat.proses=nyala?'Menyalakan...':'Mematikan...';b.disabled=true;b.textContent=Ingat.proses;$('#salahIngat').textContent='';let pesan='';
     try{
       if(nyala){
-        /* iPhone hanya mau bertanya langsung sesudah tombol ditekan, jadi izin diminta paling awal. */
-        const z=await Notification.requestPermission();
-        if(z!=='granted'){salah('Notifikasi belum diizinkan. Buka Pengaturan iPhone, pilih Notifikasi, lalu Kerajaan.');return}
-        await navigator.serviceWorker.register('notif.js');const r=await navigator.serviceWorker.ready;
-        const p=Ingat.kunci||(await Ingat.minta('/kunci')).kunci,k=Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-        let l=await r.pushManager.getSubscription();
-        const lama=l&&l.options&&l.options.applicationServerKey;
-        if(l&&!(lama&&String(new Uint8Array(lama))===String(k))){await l.unsubscribe();l=null}
-        l=l||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
-        /* Notifikasi pertama adalah contoh, dikirim sungguhan supaya ketahuan kalau jalurnya bermasalah. */
-        await(await caches.open('pengingat')).put('contoh',new Response('1'));
-        try{await Ingat.minta('/langganan',{alamat:l.endpoint,nyala:true})}catch(e){await l.unsubscribe();throw e}
-        simpan('lapor','');simpan('jadwal','');Ingat.lapor();
-      }else{const l=await Ingat.langganan();if(l){await Ingat.minta('/langganan',{alamat:l.endpoint,nyala:false});await l.unsubscribe()}}
-    }catch(e){salah('Pengingat belum bisa diubah: '+e.message)}
-    finally{b.disabled=false;Ingat.tampil()}}
+        /* iPhone hanya mau bertanya langsung sesudah tombol ditekan, jadi izin diminta paling awal. Pengguna boleh lama menjawab. */
+        const z=await Ingat.batas(Notification.requestPermission(),60000);
+        if(z!=='granted')throw new Error('izin');
+        await Ingat.nyalakan();simpan('ingatMati',false);simpan('lapor','');simpan('jadwal','');Ingat.lapor();
+      }else await Ingat.matikan();
+    }catch(e){pesan=e.message==='izin'?'Notifikasi belum diizinkan. Buka Pengaturan iPhone, pilih Notifikasi, lalu Kerajaan.':'Pengingat belum bisa '+(nyala?'dinyalakan':'dimatikan')+': '+e.message}
+    finally{Ingat.proses='';await Ingat.tampil(pesan)}},
+  async nyalakan(){
+    const B=Ingat.batas,r=await B((async()=>{await navigator.serviceWorker.register('notif.js',{updateViaCache:'none'});return navigator.serviceWorker.ready})(),20000);
+    const p=Ingat.kunci||(await Ingat.minta('/kunci')).kunci,k=Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    let l=await B(r.pushManager.getSubscription());
+    const lama=l&&l.options&&l.options.applicationServerKey;
+    if(l&&!(lama&&String(new Uint8Array(lama))===String(k))){await B(l.unsubscribe());l=null}
+    const pakaiLama=!!l,daftar=async()=>{
+      l=l||await B(r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}),15000);
+      /* Notifikasi pertama adalah contoh, dikirim sungguhan supaya ketahuan kalau jalurnya bermasalah. */
+      await(await caches.open('pengingat')).put('contoh',new Response('1'));
+      try{await Ingat.minta('/langganan',{alamat:l.endpoint,nyala:true})}catch(e){await B(l.unsubscribe()).catch(()=>{});l=null;throw e}};
+    /* Langganan lama di HP bisa sudah tidak berlaku. Sekali saja diganti dengan yang baru. */
+    try{await daftar()}catch(e){if(!pakaiLama||!/menolak/.test(e.message))throw e;await daftar()}},
+  /* Alamat terakhir ikut disimpan, jadi pengingat tetap bisa dimatikan walaupun HP tidak menjawab.
+     Cukup salah satu berhasil: layanan pengingat menghapus alamat HP ini, atau HP mencabut langganannya. */
+  async matikan(){
+    let salah;const l=await Ingat.langganan().catch(e=>{salah=e}),alamat=l?l.endpoint:salah&&ambilSimpan('ingatAlamat','');
+    if(salah&&!alamat)throw salah;
+    if(alamat){const h=await Promise.allSettled([Ingat.minta('/langganan',{alamat,nyala:false}),!l?Promise.reject(salah):Ingat.batas(l.unsubscribe()).then(x=>{if(!x)throw new Error('HP menolak mencabut langganan.')})]);
+      if(h.every(x=>x.status==='rejected'))throw h[0].reason}
+    simpan('ingatMati',true);simpan('ingatAlamat','');simpan('jadwal','')}
 };
 
 /* ---------- Pengaturan dan akun ---------- */

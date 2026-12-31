@@ -62,7 +62,7 @@
   let w, no = 0; const tunggu = new Map();
   const pekerja = () => {
     if (w) return w;
-    w = new Worker('kerja.js?v=281dba4c');
+    w = new Worker('kerja.js?v=40f465cf');
     w.onmessage = e => {
       const d = e.data;
       if (d.ingat) { if (d.ingat === 'email') tulis('lama', d.nilai); return tulis(d.ingat, d.nilai); }
