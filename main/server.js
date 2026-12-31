@@ -11,7 +11,7 @@
  *   NOMOR_PROYEK  nomor project Google Cloud
  */
 const KOLOM = ['Tanggal', 'Siapa', 'Jenis', 'Kategori', 'Jumlah', 'Keterangan', 'Dicatat pada', 'ID'];
-const JENIS = { masuk: 'Pemasukan', keluar: 'Pengeluaran', tabung: 'Menabung', ambil: 'Ambil tabungan' };
+const JENIS = { masuk: 'Pemasukan', keluar: 'Pengeluaran', tabung: 'Menabung', ambil: 'Ambil tabungan', beri: 'Kasih uang' };
 const TARGET_AWAL = [0, 500000, 2000000, 5000000, 15000000, 50000000, 150000000, 500000000];
 const NAMA_LEVEL = ['Tenda Tambal', 'Gubuk Bambu', 'Pondok Kayu', 'Rumah Bata', 'Rumah Modern', 'Vila Tepi Kolam', 'Kastil Biru', 'Istana Emas'];
 const KOLOM_HUTANG = ['Tanggal', 'Siapa', 'Kepada', 'Jumlah', 'Jatuh tempo', 'Keterangan', 'Sisa', 'ID'];
