@@ -1,4 +1,5 @@
-/* Pekerja notifikasi. Tidak menyimpan berkas apa pun, hanya menampilkan pengingat malam dan pengingat tagihan. */
+/* Pekerja latar: menyimpan berkas aplikasi supaya bisa dibuka tanpa internet, dan menampilkan pengingat malam dan tagihan. */
+const VERSI = '281dba4c', BERKAS = ["gambar/aks_balon.webp", "gambar/aks_kacamata.webp", "gambar/aks_kalung.webp", "gambar/aks_kucing.webp", "gambar/aks_naga.webp", "gambar/aks_sayap.webp", "gambar/api.webp", "gambar/awan.webp", "gambar/baju.webp", "gambar/bintang.webp", "gambar/centang.webp", "gambar/dapur.webp", "gambar/dompet.webp", "gambar/gaji.webp", "gambar/gembok.webp", "gambar/gerigi.webp", "gambar/grafik.webp", "gambar/hadiah.webp", "gambar/hiburan.webp", "gambar/istri1.webp", "gambar/istri2.webp", "gambar/istri3.webp", "gambar/istri4.webp", "gambar/istri5.webp", "gambar/istri6.webp", "gambar/istri7.webp", "gambar/istri8.webp", "gambar/kalender.webp", "gambar/koin.webp", "gambar/koper.webp", "gambar/lain.webp", "gambar/langganan.webp", "gambar/langit.webp", "gambar/listrik.webp", "gambar/mahkota.webp", "gambar/makan.webp", "gambar/mandi.webp", "gambar/monster1.webp", "gambar/monster2.webp", "gambar/monster3.webp", "gambar/monster4.webp", "gambar/naik.webp", "gambar/pena.webp", "gambar/perisai.webp", "gambar/peti.webp", "gambar/putar.webp", "gambar/rumah.webp", "gambar/rumah1.webp", "gambar/rumah2.webp", "gambar/rumah3.webp", "gambar/rumah4.webp", "gambar/rumah5.webp", "gambar/rumah6.webp", "gambar/rumah7.webp", "gambar/rumah8.webp", "gambar/sedekah.webp", "gambar/sehat.webp", "gambar/sekolah.webp", "gambar/silang.webp", "gambar/suami1.webp", "gambar/suami2.webp", "gambar/suami3.webp", "gambar/suami4.webp", "gambar/suami5.webp", "gambar/suami6.webp", "gambar/suami7.webp", "gambar/suami8.webp", "gambar/transport.webp", "gambar/turun.webp", "gambar/usaha.webp", "suara/ketuk.mp3?v=281dba4c", "suara/koin.mp3?v=281dba4c", "suara/peti.mp3?v=281dba4c", "suara/naik.mp3?v=281dba4c", "suara/pukul.mp3?v=281dba4c", "suara/musik.mp3?v=281dba4c", "masuk.js?v=281dba4c", "kerja.js?v=281dba4c", "server.js?v=281dba4c", "aplikasi.webmanifest", "../ikon-180.png", "../ikon-192.png"], SIMPANAN = 'aplikasi-' + VERSI, BACA = 'baca-d4a869d3';
 const wib = (tambah = 0) => new Date(Date.now() + 7 * 36e5 + tambah * 864e5);
 const sebut = L => {
   const n = [...new Set(L.map(x => x.nama).filter(Boolean))], lain = L.filter(x => !x.nama).length, t = n.slice(0, 4), sisa = n.length - t.length + lain;
@@ -17,8 +18,49 @@ async function tagihan() {
     : B.length ? ['Jatuh tempo 3 hari lagi', sebut(B) + '. Siapkan uangnya, ya.']
     : ['Cek tagihan kamu', 'Buka aplikasi untuk melihat yang jatuh temponya dekat.'];
 }
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil((async () => {
+    const c = await caches.open(SIMPANAN);
+    try {
+      /* Halaman dan berkasnya harus dari versi yang sama. Kalau server masih memberi halaman lama, pemasangan diulang nanti. */
+      const h = await fetch('./', { cache: 'reload' });
+      if (!h.ok || !(await h.clone().text()).includes(VERSI)) throw new Error('versi');
+      await c.put('./', h);
+      await c.addAll(BERKAS.map(u => new Request(u, { cache: 'no-cache' })));
+    } catch (x) { await caches.delete(SIMPANAN); throw x; }
+  })());
+});
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (/^(aplikasi|baca)-/.test(k) && k !== SIMPANAN && k !== BACA) await caches.delete(k);
+  await clients.claim();
+})()));
+/* Halaman diambil dari internet dulu supaya selalu baru. Kalau tidak menjawab dalam 4 detik, pakai simpanan. */
+async function halaman(q) {
+  const lama = await caches.match('./', { cacheName: SIMPANAN }), baru = fetch(q);
+  if (!lama) return baru;
+  baru.catch(() => {});
+  try { const r = await Promise.race([baru, new Promise((y, t) => setTimeout(t, 4000))]); return r.ok ? r : lama; } catch (x) { return lama; }
+}
+async function berkas(q) {
+  const ada = await caches.match(q, { cacheName: SIMPANAN }); if (ada) return ada;
+  try { return await fetch(q); } catch (x) { const r = await caches.match(q, { cacheName: SIMPANAN, ignoreSearch: true }); if (r) return r; throw x; }
+}
+/* Pembaca foto (sekitar 5 MB) dan huruf disimpan setelah pertama kali dipakai. */
+async function sekaliPakai(q, nama, minta) {
+  const c = await caches.open(nama), ada = await c.match(q.url); if (ada) return ada;
+  const r = await fetch(minta || q); if (r.ok) await c.put(q.url, r.clone()).catch(() => {}); return r;
+}
+self.addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url), akar = new URL(registration.scope);
+  if (q.method !== 'GET') return;
+  if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(sekaliPakai(q, 'huruf', new Request(q.url, { mode: 'cors', credentials: 'omit' })));
+  if (u.origin !== akar.origin) return;
+  const j = u.pathname.startsWith(akar.pathname) ? u.pathname.slice(akar.pathname.length) : null;
+  if (q.mode === 'navigate') { if (j === '' || j === 'index.html') e.respondWith(halaman(q)); return; }
+  if (j && j.startsWith('baca/')) return e.respondWith(sekaliPakai(q, BACA));
+  if (BERKAS.some(b => new URL(b, akar).pathname === u.pathname)) e.respondWith(berkas(q));
+});
 self.addEventListener('push', e => e.waitUntil((async () => {
   /* Notifikasi pertama setelah tombol dinyalakan hanya contoh. */
   let contoh = false; try { contoh = await (await caches.open('pengingat')).delete('contoh'); } catch (x) { /* anggap pengingat biasa */ }

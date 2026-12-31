@@ -206,7 +206,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .saklar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.saklar button{min-height:52px;border:3px solid #d9b98a;border-radius:14px;background:#fffaf0;font-weight:800;font-size:15px}
 .piala{width:min(64vw,260px);margin:0 auto 14px;position:relative;z-index:1}
 .sinkron{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#123f4d;background:#e2f6fa;border-radius:12px;padding:5px 12px;margin:10px 0 0}
-.sinkron img{width:20px}
+.sinkron img{width:20px}p.sinkron[role]{display:block;font-weight:600;padding:8px 14px}
 .pesta.pesta{position:fixed;inset:0;z-index:30;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#2f8fb0 center/cover;color:#fff;text-align:center;border-radius:0;overflow:hidden;padding:calc(20px + var(--atas)) 20px calc(20px + var(--bawah))}
 .pesta[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .pesta h2,.pesta>p,.pesta .btn{position:relative;z-index:1}
@@ -251,8 +251,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=f0156891"></script>
-<script>window.VERSI="f0156891";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=f0156891`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=281dba4c"></script>
+<script>window.VERSI="281dba4c";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=281dba4c`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -316,6 +316,17 @@ let antre=[],milik='',mengirim=false,macet=false;
 const simpanAntre=()=>{if(NYATA&&milik)simpan('antre:'+milik,antre)};
 
 const jauh=(aksi,data)=>new Promise((ya,tidak)=>google.script.run.withSuccessHandler(s=>{const r=JSON.parse(s);r.ok?ya(r.isi):tidak(Object.assign(new Error(r.pesan),{jawab:true}))}).withFailureHandler(tidak).api(aksi,data));
+/* Salinan data terakhir di HP ini, dipakai saat aplikasi dibuka tanpa internet. */
+const Salinan={
+  r:null,
+  simpan(){if(!window.MASUK||!Salinan.r||!Salinan.r.email)return;const r=antre.length?Salinan.r:{...Salinan.r,tx:S.tx,rencana:S.rencana};
+    caches.open('salinan').then(c=>c.put('data',new Response(JSON.stringify({pada:Date.now(),r})))).catch(()=>{})},
+  async ambil(){try{const d=await(await(await caches.open('salinan')).match('data')).json();return d.r.email===MASUK.akun()?d:null}catch(e){return null}},
+  hapus:()=>window.caches?caches.delete('salinan').catch(()=>{}):null,
+  async tampil(){
+    if(!window.MASUK||S.email)return!!S.email;const d=await Salinan.ambil();if(!d||S.email)return!!S.email;
+    S.luring=d.pada;pakai(d.r);gambar();return true}
+};
 const contoh=()=>{const h=new Date(),x=(n,siapa,jenis,kategori,jumlah,ket)=>({id:'contoh-'+n+'-'+jumlah,tanggal:tgl(geser(h,-n)),siapa,jenis,kategori,jumlah,ket,pada:h.getTime()-n*864e5});
 return[{id:'htg-contoh1',tanggal:tgl(geser(h,-20)),siapa:'suami',jenis:'hutang',kategori:'Cicilan motor',jumlah:6000000,ket:'',tempo:tgl(geser(h,12)),pada:0},{id:'byr-contoh1-a',tanggal:tgl(geser(h,-5)),siapa:'suami',jenis:'keluar',kategori:'Bayar hutang',jumlah:1500000,ket:'Cicilan motor',pada:h.getTime()-5*864e5},x(0,'istri','keluar','Dapur',185000,'Belanja mingguan'),x(0,'suami','keluar','Transport',35000,'Bensin'),x(1,'istri','keluar','Makan',72000,'Bakso berdua'),x(2,'suami','tabung','Tabungan',750000,'Sisihkan gaji'),x(3,'suami','masuk','Gaji',7500000,'Gaji bulanan'),x(4,'istri','keluar','Tagihan',310000,'Listrik dan air'),x(5,'istri','masuk','Usaha',1200000,'Pesanan kue'),x(6,'istri','keluar','Sekolah',250000,'Buku anak'),x(35,'suami','masuk','Gaji',7500000,'Gaji bulanan'),x(36,'istri','tabung','Dana darurat',1900000,'Bonus tahunan'),x(38,'istri','keluar','Rumah',4100000,'Kontrakan dan belanja'),...[[65,7200000,4900000],[95,7200000,6300000],[126,6800000,5200000],[156,6800000,7100000]].flatMap(([n,m,k])=>[x(n,'suami','masuk','Gaji',m,'Gaji bulanan'),x(n,'istri','keluar','Dapur',k,'Belanja sebulan'),x(n,'suami','tabung','Tabungan',400000,'Sisihkan gaji')])]};
 const coba=(aksi,d)=>{
@@ -349,23 +360,27 @@ async function kuras(){
     catch(e){
       /* Pasangan sudah lebih dulu menghapusnya, jadi tidak ada lagi yang perlu dikirim. */
       if(e.jawab&&/sudah dihapus/.test(e.message)){if(a.data.kode)Bukti.lepas(a.data.kode);antre=antre.filter(x=>x!==a);simpanAntre();kabar('Perubahan batal, karena '+e.message[0].toLowerCase()+e.message.slice(1));muat(true);continue}
-      macet=true;if(e.jawab)kabar('Belum tersimpan: '+e.message);else break}
+      macet=true;if(e.luring)S.luring=S.luring||Date.now();if(e.jawab)kabar('Belum tersimpan: '+e.message);else break}
   }
   mengirim=false;sinkron();
+  if(!antre.length&&NYATA)Salinan.simpan();
   if(antre.length&&!macet)kuras();else Ingat.lapor();
 }
 async function muat(diam){
   try{
     const r=await panggil('muat',{});
     if(r.status!=='siap'){gerbang(r);return}
-    pakai(r);
+    S.luring=0;pakai(r);
     if(!diam||!document.querySelector('dialog[open]'))gambar();
     if(antre.length)kuras();else Ingat.lapor();
-  }catch(e){if(!diam)gagal(e)}
+  }catch(e){
+    if(e.luring&&S.email){S.luring=S.luring||Date.now();sinkron()}
+    if(!diam&&!(!e.jawab&&await Salinan.tampil()))gagal(e)}
 }
 function pakai(r){
   if(NYATA&&milik!==r.url+r.email){milik=r.url+r.email;antre=ambilSimpan('antre:'+milik,[])}
-  S.undangan=r.undangan||'';Object.assign(S,{peran:r.peran,pemain:r.pemain,target:r.target,url:r.url,pemilik:r.pemilik,email:r.email,solo:NYATA?!(r.pemain.suami.email&&r.pemain.istri.email):r.solo});S.tx=antre.filter(a=>!rcn(a)).reduce(terapkan,r.tx);S.rencana=antre.filter(rcn).reduce(terapkan,r.rencana||[])}
+  S.undangan=r.undangan||'';Object.assign(S,{peran:r.peran,pemain:r.pemain,target:r.target,url:r.url,pemilik:r.pemilik,email:r.email,solo:NYATA?!(r.pemain.suami.email&&r.pemain.istri.email):r.solo});S.tx=antre.filter(a=>!rcn(a)).reduce(terapkan,r.tx);S.rencana=antre.filter(rcn).reduce(terapkan,r.rencana||[]);
+  Salinan.r=r;if(!S.luring)Salinan.simpan()}
 
 /* ---------- Hitungan ---------- */
 /* ---------- Rencana: batas belanja, tagihan rutin, target impian, aksesoris ---------- */
@@ -624,7 +639,9 @@ function gambar(){
   n.innerHTML=[['rumah','rumah4','Rumah'],['catatan','lain','Catatan'],['','koin','Catat'],['laporan','grafik','Laporan'],['level','mahkota','Level']].map(x=>x[0]?`<button data-tab="${x[0]}" ${S.tab===x[0]?'aria-current="page"':''}>${img(x[1])}${x[2]}</button>`:`<button class="catat" data-catat>${img(x[1])}${x[2]}</button>`).join('');
   sinkron();gambarGrafik();Semangat.lukis();Pembuka.masuk();
 }
-function sinkron(){const e=$('#sinkron');if(!e)return;e.innerHTML=NYATA&&antre.length?`<button class="sinkron" data-kirim style="border:0">${img('putar')}${mengirim?'Menyimpan ke spreadsheet':antre.length+' catatan menunggu, ketuk untuk kirim ulang'}</button>`:''}
+function sinkron(){const e=$('#sinkron');if(!e)return;
+  if(S.luring&&!mengirim){const h=new Date(S.luring);e.innerHTML=`<p class="sinkron" role="status"><b>Tanpa internet</b><br>${antre.length?antre.length+' catatan aman di HP ini, terkirim sendiri saat ada internet.':'Kamu tetap bisa mencatat. Data terakhir '+h.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' jam '+h.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'.'}</p>`;return}
+  e.innerHTML=NYATA&&antre.length?`<button class="sinkron" data-kirim style="border:0">${img('putar')}${mengirim?'Menyimpan ke spreadsheet':antre.length+' catatan menunggu, ketuk untuk kirim ulang'}</button>`:''}
 
 /* ---------- Formulir ---------- */
 let F=null;
@@ -736,7 +753,7 @@ const Bukti={
   async ambil(k){if(Bukti.memo[k])return Bukti.memo[k];try{const r=await(await caches.open('bukti')).match(Bukti.alamat(k));return r?await r.text():''}catch(e){return''}},
   async lepas(k){delete Bukti.memo[k];try{await(await caches.open('bukti')).delete(Bukti.alamat(k))}catch(e){/* tidak apa-apa */}},
   async simpan(id,f){
-    if(f.gbr){const kode=(idBaru()+idBaru()).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,32);await Bukti.taruh(kode,f.gbr.penuh);kirim('bukti',{id,kode,kecil:f.gbr.kecil});gambar()}
+    if(f.gbr){Bukti.jalan=true;const kode=(idBaru()+idBaru()).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,32);await Bukti.taruh(kode,f.gbr.penuh);Bukti.jalan=false;kirim('bukti',{id,kode,kecil:f.gbr.kecil});gambar()}
     else if(f.lepas&&f.bukti){kirim('hapusBukti',{id});gambar()}}
 };
 const kotakBukti=()=>`<p class="label" id="lBukti">Foto bukti</p><div id="bukti" role="group" aria-labelledby="lBukti">${Bukti.kotak()}</div>`;
@@ -795,7 +812,7 @@ function setelah(f,d,pesan,bayar,tombol,aksi){
   if(pesan){Bunyi.main(pesan.bunyi);return kabar(pesan.teks,tombol,aksi)}
   if(h){Bunyi.main('pukul');return kabar('Serangan berhasil. Sisa '+h.kategori+' '+rp(h.sisa)+'.',tombol,aksi)}
   Bunyi.main(d.jenis==='tabung'?'peti':'koin');
-  kabar(b<f.l?'Tersimpan. Tabungan turun ke level '+(b+1)+', ayo isi lagi.':d.jenis==='tabung'?'Mantap, peti harta bertambah '+rp(d.jumlah)+'.':d.jenis==='beri'?rp(d.jumlah)+' pindah dompet.':'Tersimpan.');
+  kabar(b<f.l?'Tersimpan. Tabungan turun ke level '+(b+1)+', ayo isi lagi.':d.jenis==='tabung'?'Mantap, peti harta bertambah '+rp(d.jumlah)+'.':d.jenis==='beri'?rp(d.jumlah)+' pindah dompet.':S.luring?'Tersimpan di HP. Terkirim nanti saat ada internet.':'Tersimpan.');
 }
 /* Sekali tekan Bayar langsung tercatat. Nominalnya bisa dibetulkan lewat tombol Ubah di pemberitahuan. */
 function lunasi(id){
@@ -947,8 +964,7 @@ const Ingat={
     if(!Ingat.bisa())return;
     await caches.delete('pengingat').catch(()=>{});
     const l=await Ingat.langganan().catch(()=>null);if(!l)return;
-    await Promise.allSettled([Ingat.minta('/langganan',{alamat:l.endpoint,nyala:false}),l.unsubscribe()]);
-    const r=await navigator.serviceWorker.getRegistration();if(r)await r.unregister().catch(()=>{})},
+    await Promise.allSettled([Ingat.minta('/langganan',{alamat:l.endpoint,nyala:false}),l.unsubscribe()])},
   async tampil(){
     const e=$('#ingat');if(!e)return;
     if(!Ingat.bisa()){e.innerHTML='<p class="kecil">Buka aplikasi dari ikon di layar utama HP. Di iPhone, perlu iOS 16.4 atau lebih baru.</p>';return}
@@ -988,7 +1004,7 @@ async function logout(b){
     k.lastElementChild.scrollIntoView({block:'end'});return}
   for(const x of k.querySelectorAll('button'))x.disabled=true;b.textContent='Keluar...';if(tundaHapus)tundaHapus();
   if(Ingat.ada())await Promise.race([Ingat.cabut(),new Promise(r=>setTimeout(r,5000))]);
-  simpan('lapor','');simpan('jadwal','');simpan('level',1);MASUK.keluar();
+  simpan('lapor','');simpan('jadwal','');simpan('level',1);await Salinan.hapus();MASUK.keluar();
 }
 function bukaAtur(){
   const dia=S.peran==='suami'?'istri':'suami';
@@ -1158,6 +1174,7 @@ document.addEventListener('submit',async e=>{
     try{const r=await panggil('siapkan',{peran:$('#saya').value,namaSaya:$('#nSaya').value,namaPasangan:$('#nDia').value,emailPasangan:dua?$('#eDia').value:''});if(r.status!=='siap')return gerbang(r);pakai(r);gambar();if(r.peringatan)kabar(r.peringatan);else if(S.undangan)bukaAtur()}
     catch(x){$('#salahSiap').textContent=x.message;b.disabled=false}}
 });
+if(window.MASUK)Object.assign(MASUK,{tampil:()=>!$('#nav').hidden,sibuk:()=>!!(document.querySelector('dialog[open], #app form')||tundaHapus||F&&F.olah||Bukti.jalan)});
 if(window.MASUK)MASUK.habis=()=>{if(!$('#nav').hidden)kabar('Sesi Google habis. Catatan yang belum terkirim aman di HP ini.','Masuk lagi',()=>MASUK.mulai())};
 if(NYATA){
   /* Kembali dari layar Google tidak boleh menimpa layar gabung atau formulir yang sedang diisi. */
@@ -1167,7 +1184,9 @@ if(NYATA){
     else if($('[data-muat]'))GABUNG&&!sudahGabung?gabung():muat(true);
   });
   setInterval(()=>{if(!document.hidden&&!$('#nav').hidden&&S.email&&!document.activeElement.matches('input,select')&&!tundaHapus)muat(true)},60000);
-  addEventListener('online',kuras);
+  addEventListener('online',()=>{if($('#nav').hidden)$('[data-muat]')&&muat(true);else muat(true)});
+  /* Koneksi yang sangat lambat: tampilkan data terakhir dulu, yang baru menyusul. */
+  if(!GABUNG)setTimeout(()=>{if(!S.email&&Pembuka.e)Salinan.tampil()},6000);
 }
 function mulai(){Pembuka.buka();if(NYATA&&GABUNG&&!sudahGabung)gabung();else muat()}
 if(A.langit)$('#latar').style.backgroundImage=`url(${A.langit})`;
