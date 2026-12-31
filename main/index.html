@@ -251,8 +251,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <dialog id="atur" aria-label="Pengaturan"></dialog>
 <dialog id="pesta" class="pesta" aria-label="Pencapaian"></dialog>
 <div id="kabar" class="kabar" role="status" hidden></div>
-<script src="masuk.js?v=40f465cf"></script>
-<script>window.VERSI="40f465cf";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=40f465cf`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
+<script src="masuk.js?v=0c7fe57f"></script>
+<script>window.VERSI="0c7fe57f";window.BACA="baca/";window.PENGINGAT="https://kerajaan-berdua.kerajaanberdua.workers.dev";const GABUNG=window.__gabung,A=Object.fromEntries(["aks_balon", "aks_kacamata", "aks_kalung", "aks_kucing", "aks_naga", "aks_sayap", "api", "awan", "baju", "bintang", "centang", "dapur", "dompet", "gaji", "gembok", "gerigi", "grafik", "hadiah", "hiburan", "istri1", "istri2", "istri3", "istri4", "istri5", "istri6", "istri7", "istri8", "kalender", "koin", "koper", "lain", "langganan", "langit", "listrik", "mahkota", "makan", "mandi", "monster1", "monster2", "monster3", "monster4", "naik", "pena", "perisai", "peti", "putar", "rumah", "rumah1", "rumah2", "rumah3", "rumah4", "rumah5", "rumah6", "rumah7", "rumah8", "sedekah", "sehat", "sekolah", "silang", "suami1", "suami2", "suami3", "suami4", "suami5", "suami6", "suami7", "suami8", "transport", "turun", "usaha"].map(n=>[n,`gambar/${n}.webp`]));window.SUARA={ulang:[0.25, 106.181],berkas:n=>`suara/${n}.mp3?v=0c7fe57f`,data:Object.fromEntries(["ketuk", "koin", "peti", "naik", "pukul", "musik"].map(n=>[n,1]))}</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -940,7 +940,12 @@ const Ingat={
   proses:'',
   /* Layanan notifikasi di HP kadang tidak pernah menjawab, jadi tiap langkah diberi batas waktu supaya tombolnya tidak macet. */
   batas:(p,ms=8000,t='HP belum menjawab. Tutup aplikasi, buka lagi, lalu coba sekali lagi.')=>{let j;return Promise.race([p,new Promise((y,n)=>j=setTimeout(()=>n(new Error(t)),ms))]).finally(()=>clearTimeout(j))},
-  async minta(jalan,isi){let r;try{r=await Ingat.batas((async()=>(await fetch(PENGINGAT+jalan,isi?{method:'POST',body:JSON.stringify({kode:await Ingat.kode(),...isi})}:{})).json())(),12000)}catch(e){throw new Error('layanan pengingat tidak bisa dihubungi.')}if(r.salah||r.ok===false)throw new Error('layanan notifikasi menolak ('+(r.salah||r.status)+').');return r},
+  /* Kode di akhir pesan membedakan sebabnya: L tidak ada jawaban sampai batas waktu, J sambungan ditolak, H jawaban server tidak wajar. */
+  async minta(jalan,isi){
+    let r,h=0;
+    try{r=await Ingat.batas((async()=>{const x=await fetch(PENGINGAT+jalan,isi?{method:'POST',body:JSON.stringify({kode:await Ingat.kode(),...isi})}:{});h=x.status;return x.json()})(),12000,'lama')}
+    catch(e){throw new Error(`layanan pengingat tidak bisa dihubungi lewat internet yang sedang dipakai. Coba matikan Wi-Fi dan pakai data seluler, lalu tekan lagi. (kode ${h?'H'+h:e.message==='lama'?'L':'J'}${jalan})`)}
+    if(r.salah||r.ok===false)throw new Error('layanan notifikasi menolak ('+(r.salah||r.status)+').');return r},
   langganan:()=>Ingat.batas((async()=>{const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager.getSubscription()})(),5000),
   async nyala(){return Ingat.bisa()&&Notification.permission==='granted'&&!ambilSimpan('ingatMati',false)&&await Ingat.langganan().then(l=>{simpan('ingatAlamat',l?l.endpoint:'');return l},()=>ambilSimpan('ingatAlamat',''))},
   /* Memberi tahu pengirim sekali sehari bahwa orang ini sudah mencatat. */
